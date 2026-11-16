@@ -47,6 +47,14 @@ public class NameRedactionBaselineEval {
   /** Drop OpenNLP person spans whose confidence is below this cutoff. */
   private static double openNlpConfidenceThreshold = 0.0;
 
+  private static Path resultsDir(Path root, String raw) {
+    Path path = Path.of(raw);
+    if (!path.isAbsolute()) {
+      path = root.resolve(path);
+    }
+    return path.toAbsolutePath().normalize();
+  }
+
   /** When true, skip synthetic-label size checks (real/unlabeled feedback samples). */
   private static boolean unlabeledMode = false;
 
@@ -54,6 +62,11 @@ public class NameRedactionBaselineEval {
     Path root = findProjectRoot();
     if (args.length > 0 && "--rebuild-index".equals(args[0])) {
       Path evalResultsDir = root.resolve("eval-results");
+      for (int i = 1; i < args.length; i++) {
+        if (args[i].startsWith("--results-dir=")) {
+          evalResultsDir = resultsDir(root, args[i].substring("--results-dir=".length()));
+        }
+      }
       writeIndexHtml(evalResultsDir);
       System.out.println("Rebuilt comparison index: " + evalResultsDir.resolve("index.html"));
       return;
@@ -61,9 +74,12 @@ public class NameRedactionBaselineEval {
 
     List<String> positional = new ArrayList<>();
     Path dataFile = root.resolve("eval-data/synthetic_names_pi_test.ndjson");
+    Path evalResultsDir = root.resolve("eval-results");
     for (String arg : args) {
       if (arg.startsWith("--data=")) {
         dataFile = Path.of(arg.substring("--data=".length())).toAbsolutePath().normalize();
+      } else if (arg.startsWith("--results-dir=")) {
+        evalResultsDir = resultsDir(root, arg.substring("--results-dir=".length()));
       } else if (arg.startsWith("--opennlp-threshold=")) {
         openNlpConfidenceThreshold =
             Double.parseDouble(arg.substring("--opennlp-threshold=".length()));
@@ -82,7 +98,7 @@ public class NameRedactionBaselineEval {
             ? Path.of(positional.get(1)).toAbsolutePath().normalize()
             : root.resolve("eval-data/predictions").resolve(modelId + ".jsonl");
     String timestamp = LocalDateTime.now().format(TS);
-    Path outDir = root.resolve("eval-results").resolve(modelId).resolve(timestamp);
+    Path outDir = evalResultsDir.resolve(modelId).resolve(timestamp);
     Files.createDirectories(outDir);
 
     System.out.println("Project root: " + root);
@@ -168,7 +184,6 @@ public class NameRedactionBaselineEval {
         combined,
         results,
         failures);
-    Path evalResultsDir = root.resolve("eval-results");
     appendComparisonCsv(
         evalResultsDir.resolve("comparison.csv"),
         modelId,
@@ -186,7 +201,7 @@ public class NameRedactionBaselineEval {
     System.out.println();
     System.out.println("WHERE TO LOOK:");
     System.out.println("  1. This Terminal window (summary printed above)");
-    System.out.println("  2. Overview of every model: " + root.resolve("eval-results/index.html"));
+    System.out.println("  2. Overview of every model: " + evalResultsDir.resolve("index.html"));
     System.out.println("  3. This run's detailed report: " + outDir.resolve("report.html"));
     System.out.println("  4. Excel numbers: " + outDir.resolve("summary.csv"));
     System.out.println("  5. Every comment: " + outDir.resolve("per_comment.csv"));

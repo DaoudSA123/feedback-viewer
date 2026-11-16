@@ -1,0 +1,44 @@
+{
+  "pageTitle": "Export 46 dictionary comparison",
+  "activeDatasetId": "export-46",
+  "activeRunId": "t0.5",
+  "datasets": [
+    {
+      "id": "export-46",
+      "label": "Export 46 — feedback 2026-11-12",
+      "notes": "Same 6,674 Canada.ca comments. GLiNER uses the cleanup plus an English and French dictionary: if every word is an ordinary word, it stays visible. OpenNLP has no threshold. XLM uses the same 0.5 and 0.7 cutoffs. There are no gold names, so the table counts redactions.",
+      "runs": [
+        {
+          "id": "t0.5",
+          "label": "GLiNER 0.5 / OpenNLP none / XLM 0.5",
+          "notes": "GLiNER 0.5 with cleanup and the ordinary-word dictionary. XLM 0.5. OpenNLP no threshold.",
+          "thresholds": {
+            "gliner": "0.5 + dictionary",
+            "opennlp": "none",
+            "xlm-roberta-ner": "0.5"
+          },
+          "results": {
+            "opennlp": "2026-11-16_154432",
+            "xlm-roberta-ner": "2026-11-16_154438",
+            "gliner": "2026-11-16_154443"
+          }
+        },
+        {
+          "id": "t0.7",
+          "label": "GLiNER 0.7 / OpenNLP none / XLM 0.7",
+          "notes": "GLiNER 0.7 with cleanup and the ordinary-word dictionary. XLM 0.7. OpenNLP is the same run as the 0.5 tab.",
+          "thresholds": {
+            "gliner": "0.7 + dictionary",
+            "opennlp": "none",
+            "xlm-roberta-ner": "0.7"
+          },
+          "results": {
+            "xlm-roberta-ner": "2026-11-16_154447",
+            "gliner": "2026-11-16_154452",
+            "opennlp": "2026-11-16_154432"
+          }
+        }
+      ]
+    }
+  ]
+}

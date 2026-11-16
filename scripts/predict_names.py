@@ -11,6 +11,9 @@ Usage:
 
 Writes:
   eval-data/predictions/<model>.jsonl
+
+GLiNER predictions run through scripts/cleanup/ unless --no-cleanup is set:
+role and noise lists, then the English/French ordinary-word dictionary.
 """
 
 from __future__ import annotations
@@ -19,6 +22,12 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+
+from cleanup import apply_gliner_cleanup  # noqa: E402
 
 
 SUPPORTED = ("gliner", "xlm-roberta-ner", "spacy-xx")
@@ -52,7 +61,7 @@ def write_predictions(path: Path, rows: list[dict]) -> None:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def predict_gliner(comments: list[dict], threshold: float) -> list[dict]:
+def predict_gliner(comments: list[dict], threshold: float, *, apply_cleanup: bool = True) -> list[dict]:
     try:
         from gliner import GLiNER
     except ImportError as exc:
@@ -63,6 +72,11 @@ def predict_gliner(comments: list[dict], threshold: float) -> list[dict]:
 
     print("Loading GLiNER model urchade/gliner_multi-v2.1 (first time may download)...")
     print(f"GLiNER confidence threshold: {threshold}")
+    print(
+        "GLiNER cleanup filters: ON (role lists + ordinary-word dictionary)"
+        if apply_cleanup
+        else "GLiNER cleanup filters: OFF (--no-cleanup)"
+    )
     model = GLiNER.from_pretrained("urchade/gliner_multi-v2.1")
     labels = ["person"]
     out = []
@@ -71,18 +85,27 @@ def predict_gliner(comments: list[dict], threshold: float) -> list[dict]:
         if i == 1 or i % 50 == 0 or i == total:
             print(f"  GLiNER progress: {i}/{total}")
         try:
-            ents = model.predict_entities(comment["text"], labels, threshold=threshold)
-            spans = []
-            for ent in ents:
-                start = int(ent["start"])
-                end = int(ent["end"])
-                spans.append(
-                    {
-                        "start": start,
-                        "end": end,
-                        "text": comment["text"][start:end],
-                    }
-                )
+            text = comment["text"]
+            ents = model.predict_entities(text, labels, threshold=threshold)
+            entities = [
+                {
+                    "start": int(ent["start"]),
+                    "end": int(ent["end"]),
+                    "text": text[int(ent["start"]) : int(ent["end"])],
+                    "score": ent.get("score"),
+                }
+                for ent in ents
+            ]
+            if apply_cleanup:
+                entities = apply_gliner_cleanup(text, entities)
+            spans = [
+                {
+                    "start": int(ent["start"]),
+                    "end": int(ent["end"]),
+                    "text": text[int(ent["start"]) : int(ent["end"])],
+                }
+                for ent in entities
+            ]
             out.append({"id": comment["id"], "spans": spans, "error": None})
         except Exception as exc:  # noqa: BLE001 - record per-comment failures
             out.append(
@@ -221,6 +244,11 @@ def main() -> int:
         help="Predictions JSONL path (default: eval-data/predictions/<model>.jsonl)",
     )
     parser.add_argument(
+        "--no-cleanup",
+        action="store_true",
+        help="GLiNER only: skip the cleanup filters, including the ordinary-word dictionary",
+    )
+    parser.add_argument(
         "--threshold",
         type=float,
         default=None,
@@ -249,7 +277,7 @@ def main() -> int:
 
     if args.model == "gliner":
         threshold = 0.5 if args.threshold is None else args.threshold
-        rows = predict_gliner(comments, threshold)
+        rows = predict_gliner(comments, threshold, apply_cleanup=not args.no_cleanup)
     elif args.model == "xlm-roberta-ner":
         threshold = 0.0 if args.threshold is None else args.threshold
         rows = predict_xlm_roberta(comments, threshold)

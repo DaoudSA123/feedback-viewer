@@ -1,0 +1,32 @@
+NAME REDACTION EVALUATION SUMMARY
+=================================
+Model nickname: xlm-roberta-ner
+Run timestamp: 2026-11-16_154438
+Guess source: External predictions file: xlm-roberta-ner-t0.5.jsonl
+
+What was scored
+- All 6674 labeled comments (dev/test split IGNORED)
+- Main F1 uses 6674 comments (excludes 0 policy_decision rows)
+- Matching rule: trim whitespace, then gold is found if predictions cover all its letters (split spans OK; spaces/punctuation in the gold name ignored)
+- Model prediction failures recorded (not dropped): 0
+
+ENGLISH
+  comments=5249  gold_names=0  predicted_names=133
+  true_positives=0  false_positives=133  false_negatives=0
+  precision=0.0000  recall=0.0000  F1=0.0000
+  hard_negative_comments=0  hard_negative_correct=0  hard_negative_accuracy=0.0000
+
+FRENCH
+  comments=1409  gold_names=0  predicted_names=20
+  true_positives=0  false_positives=20  false_negatives=0
+  precision=0.0000  recall=0.0000  F1=0.0000
+  hard_negative_comments=0  hard_negative_correct=0  hard_negative_accuracy=0.0000
+
+COMBINED
+  comments=6674  gold_names=0  predicted_names=153
+  true_positives=0  false_positives=153  false_negatives=0
+  precision=0.0000  recall=0.0000  F1=0.0000
+  hard_negative_comments=0  hard_negative_correct=0  hard_negative_accuracy=0.0000
+
+POLICY_DECISION (not in main F1)
+  comments=0  predicted_spans=0  gold_spans=0
