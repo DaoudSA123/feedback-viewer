@@ -51,8 +51,21 @@ PRONOUNS = {
 CASE_SENSITIVE_KEEP = {"Im"}
 
 def _clean(s):
-    # Lowercase and strip surrounding punctuation/apostrophes: "J'" -> "j", "I," -> "i"
-    return re.sub(r"^[\W_]+|[\W_]+$", "", s.strip().lower())
+    # Lowercase, fold accents, and strip surrounding punctuation: "J'" -> "j", "I," -> "i"
+    from .typos import fold
+
+    return fold(re.sub(r"^[\W_]+|[\W_]+$", "", s.strip().lower()))
+
+def _prepare_pronouns():
+    from .typos import add_typos, fold
+
+    extra = {fold(word) for word in PRONOUNS}
+    PRONOUNS.update(extra)
+    add_typos(PRONOUNS, set(PRONOUNS))
+
+
+_prepare_pronouns()
+
 
 def is_pronoun(span_text):
     if span_text.strip() in CASE_SENSITIVE_KEEP:

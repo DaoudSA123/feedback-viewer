@@ -11,12 +11,15 @@ too. SCOWL stores many of those only as capitalized entries, mixed in with names
 import unicodedata
 from pathlib import Path
 
-try:
-    from .noise_filter import NATIONALITIES, WORD, _norm
-except ImportError:
-    from noise_filter import NATIONALITIES, WORD, _norm
-
 _DIR = Path(__file__).resolve().parent / "dictionaries"
+
+
+def _token_tools():
+    try:
+        from .noise_filter import WORD, _norm
+    except ImportError:
+        from noise_filter import WORD, _norm
+    return WORD, _norm
 
 
 def _fold(word):
@@ -24,7 +27,7 @@ def _fold(word):
     return "".join(ch for ch in word if not unicodedata.combining(ch))
 
 
-def _load():
+def _read_lists():
     words = set()
     for path in (_DIR / "en.txt", _DIR / "fr.txt"):
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -35,41 +38,69 @@ def _load():
             folded = _fold(word)
             if folded != word:
                 words.add(folded)
-    for word in NATIONALITIES:
-        words.add(word)
-        folded = _fold(word)
-        if folded != word:
-            words.add(folded)
     return words
 
 
-_WORDS = _load()
+def _with_nationalities(words, nationalities):
+    extra = set(words)
+    for word in nationalities:
+        extra.add(word)
+        folded = _fold(word)
+        if folded != word:
+            extra.add(folded)
+    return extra
 
 
-def _known(word):
-    if word in _WORDS:
+_DICT_WORDS = _read_lists()
+_WORDS = None
+
+
+def _phrase_words(dictionary_only):
+    """Nationalities are read lazily so typo variants added at import are included."""
+    global _WORDS
+    if dictionary_only:
+        return _DICT_WORDS
+    if _WORDS is None:
+        from .noise_filter import NATIONALITIES
+
+        _WORDS = _with_nationalities(_DICT_WORDS, NATIONALITIES)
+    return _WORDS
+
+
+def _known(word, words):
+    if word in words:
         return True
-    folded = _fold(word)
-    return folded in _WORDS
+    return _fold(word) in words
 
 
-def _ordinary_token(token):
+def _ordinary_token(token, words):
+    _, _norm = _token_tools()
     word = _norm(token)
     if len(word) < 2:
         return False
-    if _known(word):
+    if _known(word, words):
         return True
     if "-" in word:
         parts = [part for part in word.split("-") if part]
-        return bool(parts) and all(len(part) >= 2 and _known(part) for part in parts)
+        return bool(parts) and all(len(part) >= 2 and _known(part, words) for part in parts)
     return False
 
 
-def is_ordinary_phrase(span_text):
-    """True when every word is an ordinary dictionary word, so the span should stay visible."""
-    tokens = WORD.findall(span_text or "")
-    return bool(tokens) and all(_ordinary_token(token) for token in tokens)
+def is_ordinary_phrase(span_text, *, dictionary_only=False):
+    """True when every word is an ordinary dictionary word, so the span should stay visible.
+
+    dictionary_only skips the hand-written nationality list and uses the
+    English and French dictionary files alone.
+    """
+    words = _phrase_words(dictionary_only)
+    word_pattern, _ = _token_tools()
+    tokens = word_pattern.findall(span_text or "")
+    return bool(tokens) and all(_ordinary_token(token, words) for token in tokens)
 
 
-def drop_ordinary_phrases(entities, text_key="text"):
-    return [entity for entity in entities if not is_ordinary_phrase(entity.get(text_key, ""))]
+def drop_ordinary_phrases(entities, text_key="text", *, dictionary_only=False):
+    return [
+        entity
+        for entity in entities
+        if not is_ordinary_phrase(entity.get(text_key, ""), dictionary_only=dictionary_only)
+    ]

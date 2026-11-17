@@ -1,0 +1,4 @@
+language,comments,gold_names,predicted_names,true_positives,false_positives,false_negatives,precision,recall,f1,hard_negative_comments,hard_negative_correct,hard_negative_accuracy
+english,5249,0,119,0,119,0,n/a,n/a,n/a,0,0,n/a
+french,1409,0,20,0,20,0,n/a,n/a,n/a,0,0,n/a
+combined,6674,0,140,0,140,0,n/a,n/a,n/a,0,0,n/a

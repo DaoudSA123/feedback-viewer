@@ -1,0 +1,47 @@
+{
+  "pageTitle": "Export 46 GLiNER full cleanup",
+  "activeDatasetId": "export-46",
+  "activeRunId": "t0.5",
+  "datasets": [
+    {
+      "id": "export-46",
+      "label": "Export 46 — feedback 2026-11-12",
+      "notes": "GLiNER only. Full cleanup lists (pronouns, roles, family, occupations, nationalities, Government of Canada acronyms such as CELI and REER) including one-letter typos, plus the English and French dictionary. A phrase that ends in a job, such as Uber Driver, is left visible even when the first word is not on a list. No gold names, so the table counts redactions.",
+      "runs": [
+        {
+          "id": "t0.5",
+          "label": "GLiNER 0.5",
+          "notes": "Threshold 0.5 with full cleanup and the dictionary.",
+          "thresholds": {
+            "gliner": "0.5 + cleanup + dictionary"
+          },
+          "results": {
+            "gliner": "2026-11-17_110031"
+          }
+        },
+        {
+          "id": "t0.7",
+          "label": "GLiNER 0.7",
+          "notes": "Threshold 0.7 with full cleanup and the dictionary.",
+          "thresholds": {
+            "gliner": "0.7 + cleanup + dictionary"
+          },
+          "results": {
+            "gliner": "2026-11-17_110036"
+          }
+        },
+        {
+          "id": "t0.8",
+          "label": "GLiNER 0.8",
+          "notes": "Threshold 0.8 with full cleanup and the dictionary.",
+          "thresholds": {
+            "gliner": "0.8 + cleanup + dictionary"
+          },
+          "results": {
+            "gliner": "2026-11-17_110040"
+          }
+        }
+      ]
+    }
+  ]
+}
