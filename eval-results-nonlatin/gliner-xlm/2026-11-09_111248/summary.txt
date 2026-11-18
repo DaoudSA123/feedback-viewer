@@ -1,0 +1,20 @@
+NAME REDACTION EVALUATION SUMMARY
+=================================
+Model nickname: gliner-xlm
+Run timestamp: 2026-11-09_111248
+Guess source: External predictions file: gliner-xlm-ensemble.jsonl
+
+What was scored
+- All 520 labeled comments (dev/test split IGNORED)
+- Main F1 uses 520 comments (excludes 0 policy_decision rows)
+- Matching rule: trim whitespace, then gold is found if predictions cover all its letters (split spans OK; spaces/punctuation in the gold name ignored)
+- Model prediction failures recorded (not dropped): 0
+
+SCORES
+  comments=520  gold_names=563  predicted_names=521
+  true_positives=453  false_positives=75  false_negatives=110
+  precision=0.8560  recall=0.8046  F1=0.8295
+  hard_negative_comments=40  hard_negative_correct=30  hard_negative_accuracy=0.7500
+
+POLICY_DECISION (not in main F1)
+  comments=0  predicted_spans=0  gold_spans=0

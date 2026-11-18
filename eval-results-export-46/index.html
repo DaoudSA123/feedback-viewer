@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Export 46 name redaction comparison</title>
+  <style>
+    body { font-family: Georgia, serif; margin: 2rem; color: #1b1b1b; background: #f7f4ef; }
+    h1 { margin-bottom: 0.25rem; }
+    p { max-width: 52rem; }
+    .dataset-tabs, .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 0.75rem; }
+    .dataset-tab, .tab {
+      font: inherit; cursor: pointer; background: #ebe4d8; border: 1px solid #c9beae;
+      border-radius: 4px 4px 0 0; padding: 0.45rem 0.9rem; color: #1b1b1b;
+    }
+    .dataset-tab.active, .tab.active { background: white; border-bottom-color: white; font-weight: 700; }
+    .dataset-tab { background: #d9cfc0; }
+    .dataset-tab.active { background: #fff8e7; border-bottom-color: #fff8e7; }
+    .dataset-panel { display: none; }
+    .dataset-panel.active { display: block; }
+    .panel {
+      display: none; background: white; border: 1px solid #c9beae; padding: 1rem 1.1rem 1.25rem;
+    }
+    .panel.active { display: block; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ccc; padding: 0.55rem 0.7rem; text-align: left; }
+    th { background: #ebe4d8; }
+    .note { background: #fff8e7; border-left: 4px solid #c48a00; padding: 0.8rem 1rem; }
+    .thresholds { margin: 0.75rem 0 1rem; padding: 0; list-style: none; }
+    .thresholds li { margin: 0.2rem 0; }
+    .muted { color: #666; }
+    .nav { margin: 0.75rem 0 0; }
+    .nav a {
+      color: #1b1b1b; text-decoration: none; border: 1px solid #c9beae; background: #fffdf8;
+      padding: 0.4rem 0.75rem; border-radius: 8px; font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.95rem;
+    }
+    .nav a:hover { background: #ebe4d8; }
+    .report-links a + a { margin-left: 0.65rem; }
+  </style>
+</head>
+<body>
+  <h1>Export 46 name redaction comparison</h1>
+  <p class="nav"><a href="compare.html">Side-by-side compare</a></p>
+  <div class="dataset-tabs" role="tablist" aria-label="Data samples">
+<button type="button" class="dataset-tab active" data-dataset="export-46" role="tab" aria-selected="true">Export 46 — feedback 2026-11-12</button>
+  </div>
+<section class="dataset-panel active" data-dataset-panel="export-46">
+<p class="note">Unlabeled Canada.ca feedback export (6,674 comments from feedback_export_46_.csv). GLiNER runs use the cleanup filters (drop pronouns, roles, nationalities, and Government of Canada acronyms, then widen remaining name spans). OpenNLP has no confidence threshold. There are no gold names, so the table counts redactions rather than F1.</p>
+<div class="tabs" role="tablist">
+<button type="button" class="tab" data-tab="export-46::t0.5" data-dataset="export-46" role="tab" aria-selected="false">GLiNER 0.5 / OpenNLP none / XLM 0.5</button>
+<button type="button" class="tab active" data-tab="export-46::t0.7" data-dataset="export-46" role="tab" aria-selected="true">GLiNER 0.7 / OpenNLP none / XLM 0.7</button>
+</div>
+<section class="panel" data-panel="export-46::t0.5" data-dataset="export-46" role="tabpanel">
+<p class="note">GLiNER 0.5 with cleanup; XLM-RoBERTa 0.5; OpenNLP no threshold.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.5 + cleanup</li>
+<li><strong>opennlp</strong>: threshold none</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.5</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>Total redactions made</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.5 + cleanup</td><td>287</td><td class="report-links"><a href="gliner/2026-11-16_145254/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-16_145254/report.html">Compare</a></td></tr>
+<tr><td>opennlp</td><td>none</td><td>0</td><td class="report-links"><a href="opennlp/2026-11-16_143114/report.html">Open report</a><a href="compare.html?a=opennlp/2026-11-16_143114/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.5</td><td>153</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-16_143931/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-16_143931/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel active" data-panel="export-46::t0.7" data-dataset="export-46" role="tabpanel">
+<p class="note">GLiNER 0.7 with cleanup; XLM-RoBERTa 0.7; OpenNLP no threshold (same OpenNLP run as the 0.5 tab).</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.7 + cleanup</li>
+<li><strong>opennlp</strong>: threshold none</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.7</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>Total redactions made</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.7 + cleanup</td><td>172</td><td class="report-links"><a href="gliner/2026-11-16_145258/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-16_145258/report.html">Compare</a></td></tr>
+<tr><td>opennlp</td><td>none</td><td>0</td><td class="report-links"><a href="opennlp/2026-11-16_143114/report.html">Open report</a><a href="compare.html?a=opennlp/2026-11-16_143114/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.7</td><td>131</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-16_143940/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-16_143940/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+</section>
+  <script>
+    var STORAGE_KEY = 'evalComparisonSelection:Export 46 name redaction comparison';
+    function saveSelection(datasetId, runId) {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ datasetId: datasetId, runId: runId }));
+      } catch (e) {}
+    }
+    function loadSelection() {
+      try {
+        return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+    function activateDataset(id) {
+      document.querySelectorAll('.dataset-tab').forEach(function (t) {
+        var on = t.getAttribute('data-dataset') === id;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.dataset-panel').forEach(function (panel) {
+        panel.classList.toggle('active', panel.getAttribute('data-dataset-panel') === id);
+      });
+    }
+    function activateRun(dataset, id) {
+      document.querySelectorAll('.tab[data-dataset="' + dataset + '"]').forEach(function (t) {
+        var on = t.getAttribute('data-tab') === id;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel[data-dataset="' + dataset + '"]').forEach(function (panel) {
+        panel.classList.toggle('active', panel.getAttribute('data-panel') === id);
+      });
+    }
+    document.querySelectorAll('.dataset-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var id = tab.getAttribute('data-dataset');
+        activateDataset(id);
+        var activeRun = document.querySelector('.tab.active[data-dataset="' + id + '"]');
+        saveSelection(id, activeRun ? activeRun.getAttribute('data-tab') : null);
+      });
+    });
+    document.querySelectorAll('.tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var id = tab.getAttribute('data-tab');
+        var dataset = tab.getAttribute('data-dataset');
+        activateRun(dataset, id);
+        saveSelection(dataset, id);
+      });
+    });
+    var saved = loadSelection();
+    if (saved && saved.datasetId) {
+      activateDataset(saved.datasetId);
+      if (saved.runId) activateRun(saved.datasetId, saved.runId);
+    } else {
+      var activeDataset = document.querySelector('.dataset-tab.active');
+      var activeRun = document.querySelector('.tab.active');
+      if (activeDataset) {
+        saveSelection(
+          activeDataset.getAttribute('data-dataset'),
+          activeRun ? activeRun.getAttribute('data-tab') : null
+        );
+      }
+    }
+  </script>
+</body>
+</html>

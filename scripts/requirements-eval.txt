@@ -12,3 +12,6 @@ transformers>=4.44.0
 torch>=2.2.0
 # spaCy 3.8 needs thinc versions that are not available for Python 3.9 wheels.
 spacy>=3.7.0,<3.8.0
+# Optional CJK word-splitters for: python3 scripts/predict_names.py gliner --words-splitter cjk
+jieba>=0.42.1
+janome>=0.5.0

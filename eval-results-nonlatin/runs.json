@@ -1,0 +1,160 @@
+{
+  "pageTitle": "Name redaction — non-Latin v2",
+  "activeDatasetId": "sample2-feedback",
+  "activeRunId": "gliner-xlm-ensemble",
+  "datasets": [
+    {
+      "id": "synthetic-v2-non-latin",
+      "label": "Sample 3 — Synthetic non-Latin v2",
+      "notes": "Labeled synthetic names in Arabic, Chinese, Japanese, Korean, Inuktitut (520 comments). Results live in eval-results-nonlatin/.",
+      "runs": [
+        {
+          "id": "original",
+          "label": "GLiNER 0.5 + cleanup / XLM no threshold",
+          "notes": "First Sample 3 pass: GLiNER 0.5 with cleanup filters; XLM-RoBERTa with no threshold.",
+          "thresholds": {
+            "gliner": "0.5 + cleanup",
+            "xlm-roberta-ner": "none"
+          },
+          "results": {
+            "gliner": "2026-11-06_115738",
+            "xlm-roberta-ner": "2026-11-06_115742"
+          }
+        },
+        {
+          "id": "threshold-0.7",
+          "label": "GLiNER 0.7 + cleanup / XLM 0.7",
+          "notes": "Sample 3 threshold sweep: GLiNER 0.7 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.7.",
+          "thresholds": {
+            "gliner": "0.7 + cleanup",
+            "xlm-roberta-ner": "0.7"
+          },
+          "results": {
+            "gliner": "2026-11-09_082642",
+            "xlm-roberta-ner": "2026-11-09_082704"
+          }
+        },
+        {
+          "id": "threshold-0.6",
+          "label": "GLiNER 0.6 + cleanup / XLM 0.6",
+          "notes": "Sample 3 threshold sweep: GLiNER 0.6 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.6.",
+          "thresholds": {
+            "gliner": "0.6 + cleanup",
+            "xlm-roberta-ner": "0.6"
+          },
+          "results": {
+            "gliner": "2026-11-09_083228",
+            "xlm-roberta-ner": "2026-11-09_083248"
+          }
+        },
+        {
+          "id": "threshold-0.55",
+          "label": "GLiNER 0.55 + cleanup / XLM 0.55",
+          "notes": "Sample 3 threshold sweep: GLiNER 0.55 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.55.",
+          "thresholds": {
+            "gliner": "0.55 + cleanup",
+            "xlm-roberta-ner": "0.55"
+          },
+          "results": {
+            "gliner": "2026-11-09_083332",
+            "xlm-roberta-ner": "2026-11-09_083352"
+          }
+        },
+        {
+          "id": "threshold-0.4",
+          "label": "GLiNER 0.4 + cleanup / XLM 0.4",
+          "notes": "Sample 3 threshold sweep: GLiNER 0.4 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.4.",
+          "thresholds": {
+            "gliner": "0.4 + cleanup",
+            "xlm-roberta-ner": "0.4"
+          },
+          "results": {
+            "gliner": "2026-11-09_082751",
+            "xlm-roberta-ner": "2026-11-09_082811"
+          }
+        },
+        {
+          "id": "threshold-0.3",
+          "label": "GLiNER 0.3 + cleanup / XLM 0.3",
+          "notes": "Sample 3 threshold sweep: GLiNER 0.3 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.3.",
+          "thresholds": {
+            "gliner": "0.3 + cleanup",
+            "xlm-roberta-ner": "0.3"
+          },
+          "results": {
+            "gliner": "2026-11-09_083538",
+            "xlm-roberta-ner": "2026-11-09_083558"
+          }
+        },
+        {
+          "id": "threshold-0.25",
+          "label": "GLiNER 0.25 + cleanup / XLM 0.25",
+          "notes": "Sample 3 threshold sweep: GLiNER 0.25 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.25.",
+          "thresholds": {
+            "gliner": "0.25 + cleanup",
+            "xlm-roberta-ner": "0.25"
+          },
+          "results": {
+            "gliner": "2026-11-09_084136",
+            "xlm-roberta-ner": "2026-11-09_084157"
+          }
+        },
+        {
+          "id": "gliner-xlm-ensemble",
+          "label": "GLiNER + XLM together (union on AR/ZH/JA/KO)",
+          "notes": "Ensemble routing: GLiNER 0.5 + cleanup on every comment; when the comment contains Arabic / Chinese / Japanese / Korean characters, also run XLM-RoBERTa (no threshold) and redact the union of both models' spans.",
+          "thresholds": {
+            "gliner-xlm": "GLiNER 0.5 + cleanup ∪ XLM none (gated)",
+            "gliner": "0.5 + cleanup",
+            "xlm-roberta-ner": "none (only if AR/ZH/JA/KO)"
+          },
+          "results": {
+            "gliner-xlm": "2026-11-09_111248"
+          }
+        },
+        {
+          "id": "gliner-cjk-split",
+          "label": "GLiNER 0.5 + cleanup + CJK word-split",
+          "notes": "GLiNER 0.5 with cleanup, using CJK-aware word splitting (janome for Japanese runs, jieba for Chinese runs, whitespace elsewhere — including Latin parts of mixed comments).",
+          "thresholds": {
+            "gliner-cjk-split": "0.5 + cleanup + CJK split"
+          },
+          "results": {
+            "gliner-cjk-split": "2026-11-09_112138"
+          }
+        },
+        {
+          "id": "gliner-cjk-xlm-ensemble",
+          "label": "GLiNER CJK-split + XLM together",
+          "notes": "Both ideas combined: GLiNER 0.5 + cleanup + CJK word-split, then when the comment has AR/ZH/JA/KO characters also union XLM-RoBERTa (no threshold) spans.",
+          "thresholds": {
+            "gliner-cjk-xlm": "GLiNER 0.5 + cleanup + CJK ∪ XLM none (gated)"
+          },
+          "results": {
+            "gliner-cjk-xlm": "2026-11-09_114253"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sample2-feedback",
+      "label": "Sample 2 — feedback",
+      "notes": "Real feedback sample (3,319 comments, unlabeled). Latest run: GLiNER 0.5 + cleanup, with XLM-RoBERTa union when the comment has Arabic / Chinese / Japanese / Korean characters.",
+      "runs": [
+        {
+          "id": "gliner-xlm-ensemble",
+          "label": "GLiNER + XLM together (union on AR/ZH/JA/KO)",
+          "notes": "GLiNER 0.5 re-predicted with cleanup; XLM none added only when AR/ZH/JA/KO characters are present; redact the union. Predicted spans dropped from ~1418 (no cleanup) to 115.",
+          "thresholds": {
+            "gliner-xlm": "GLiNER 0.5 + cleanup ∪ XLM none (gated)",
+            "gliner": "0.5 + cleanup",
+            "xlm-roberta-ner": "none (only if AR/ZH/JA/KO)"
+          },
+          "results": {
+            "gliner-xlm": "2026-11-09_113811"
+          }
+        }
+      ]
+    }
+  ]
+}

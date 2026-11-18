@@ -1,0 +1,4 @@
+language,comments,gold_names,predicted_names,true_positives,false_positives,false_negatives,precision,recall,f1,hard_negative_comments,hard_negative_correct,hard_negative_accuracy
+english,132,164,98,93,5,71,0.948980,0.567073,0.709924,0,0,0.000000
+french,54,61,40,37,3,24,0.925000,0.606557,0.732673,0,0,0.000000
+combined,520,563,389,353,40,210,0.897172,0.626998,0.738140,40,36,0.900000

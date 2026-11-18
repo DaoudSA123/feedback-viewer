@@ -1,0 +1,39 @@
+{
+  "pageTitle" : "Export 46 name redaction comparison",
+  "activeDatasetId" : "export-46",
+  "activeRunId" : "t0.7",
+  "datasets" : [ {
+    "id" : "export-46",
+    "label" : "Export 46 — feedback 2026-11-12",
+    "notes" : "Unlabeled Canada.ca feedback export (6,674 comments from feedback_export_46_.csv). GLiNER runs use the cleanup filters (drop pronouns, roles, nationalities, and Government of Canada acronyms, then widen remaining name spans). OpenNLP has no confidence threshold. There are no gold names, so the table counts redactions rather than F1.",
+    "runs" : [ {
+      "id" : "t0.5",
+      "label" : "GLiNER 0.5 / OpenNLP none / XLM 0.5",
+      "notes" : "GLiNER 0.5 with cleanup; XLM-RoBERTa 0.5; OpenNLP no threshold.",
+      "thresholds" : {
+        "gliner" : "0.5 + cleanup",
+        "opennlp" : "none",
+        "xlm-roberta-ner" : "0.5"
+      },
+      "results" : {
+        "opennlp" : "2026-11-16_143114",
+        "gliner" : "2026-11-16_145254",
+        "xlm-roberta-ner" : "2026-11-16_143931"
+      }
+    }, {
+      "id" : "t0.7",
+      "label" : "GLiNER 0.7 / OpenNLP none / XLM 0.7",
+      "notes" : "GLiNER 0.7 with cleanup; XLM-RoBERTa 0.7; OpenNLP no threshold (same OpenNLP run as the 0.5 tab).",
+      "thresholds" : {
+        "gliner" : "0.7 + cleanup",
+        "opennlp" : "none",
+        "xlm-roberta-ner" : "0.7"
+      },
+      "results" : {
+        "opennlp" : "2026-11-16_143114",
+        "gliner" : "2026-11-16_145258",
+        "xlm-roberta-ner" : "2026-11-16_143940"
+      }
+    } ]
+  } ]
+}

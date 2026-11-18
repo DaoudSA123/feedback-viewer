@@ -1,6 +1,6 @@
 {
-  "activeDatasetId" : "synthetic-pi",
-  "activeRunId" : "gliner-0.4-opennlp-0.2",
+  "activeDatasetId" : "feedback-2026-10-29",
+  "activeRunId" : "gliner-xlm-ensemble",
   "datasets" : [ {
     "id" : "synthetic-pi",
     "label" : "Sample 1 — Synthetic PI test",
@@ -195,6 +195,19 @@
         "gliner" : "2026-11-02_103534",
         "opennlp" : "2026-11-02_103538",
         "xlm-roberta-ner" : "2026-11-02_115219"
+      }
+    }, {
+      "id" : "gliner-xlm-ensemble",
+      "label" : "GLiNER + XLM together (union on AR/ZH/JA/KO)",
+      "notes" : "Ensemble on real feedback with GLiNER 0.5 + cleanup (re-predicted); XLM none added when AR/ZH/JA/KO characters present; redact union. Previous Sample 2 ensemble used stale no-cleanup GLiNER preds.",
+      "thresholds" : {
+        "gliner-xlm" : "GLiNER 0.5 + cleanup ∪ XLM none (gated)",
+        "gliner" : "0.5 + cleanup",
+        "xlm-roberta-ner" : "none (only if AR/ZH/JA/KO)"
+      },
+      "results" : {
+        "gliner-xlm" : "2026-11-09_113811",
+        "gliner" : "2026-11-18_122127"
       }
     } ]
   } ]

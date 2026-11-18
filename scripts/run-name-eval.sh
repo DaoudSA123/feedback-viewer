@@ -7,10 +7,10 @@
 #   ./scripts/run-name-eval.sh gliner path/to/preds.jsonl --data=... --unlabeled
 #
 # Extra args after the optional predictions path are forwarded to the Java evaluator
-# (e.g. --data=..., --opennlp-threshold=0.5, --unlabeled).
+# (e.g. --data=..., --results-dir=..., --opennlp-threshold=0.5, --unlabeled).
 #
-# After it finishes, open:
-#   eval-results/index.html
+# After it finishes, open the index.html under the results folder
+# (eval-results/ by default, or --results-dir=... for other batches).
 
 set -euo pipefail
 
@@ -54,5 +54,7 @@ JAVA_ARGS=("$MODEL_ID")
 if [[ -n "${PRED_FILE}" ]]; then
   JAVA_ARGS+=("$PRED_FILE")
 fi
-JAVA_ARGS+=("${EXTRA_ARGS[@]}")
+if ((${#EXTRA_ARGS[@]} > 0)); then
+  JAVA_ARGS+=("${EXTRA_ARGS[@]}")
+fi
 java -cp "$CP" ca.gc.tbs.eval.NameRedactionBaselineEval "${JAVA_ARGS[@]}"

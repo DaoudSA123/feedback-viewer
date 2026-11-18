@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Name redaction — non-Latin v2</title>
+  <style>
+    body { font-family: Georgia, serif; margin: 2rem; color: #1b1b1b; background: #f7f4ef; }
+    h1 { margin-bottom: 0.25rem; }
+    p { max-width: 52rem; }
+    .dataset-tabs, .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.25rem 0 0.75rem; }
+    .dataset-tab, .tab {
+      font: inherit; cursor: pointer; background: #ebe4d8; border: 1px solid #c9beae;
+      border-radius: 4px 4px 0 0; padding: 0.45rem 0.9rem; color: #1b1b1b;
+    }
+    .dataset-tab.active, .tab.active { background: white; border-bottom-color: white; font-weight: 700; }
+    .dataset-tab { background: #d9cfc0; }
+    .dataset-tab.active { background: #fff8e7; border-bottom-color: #fff8e7; }
+    .dataset-panel { display: none; }
+    .dataset-panel.active { display: block; }
+    .panel {
+      display: none; background: white; border: 1px solid #c9beae; padding: 1rem 1.1rem 1.25rem;
+    }
+    .panel.active { display: block; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #ccc; padding: 0.55rem 0.7rem; text-align: left; }
+    th { background: #ebe4d8; }
+    .note { background: #fff8e7; border-left: 4px solid #c48a00; padding: 0.8rem 1rem; }
+    .thresholds { margin: 0.75rem 0 1rem; padding: 0; list-style: none; }
+    .thresholds li { margin: 0.2rem 0; }
+    .muted { color: #666; }
+    .nav { margin: 0.75rem 0 0; }
+    .nav a {
+      color: #1b1b1b; text-decoration: none; border: 1px solid #c9beae; background: #fffdf8;
+      padding: 0.4rem 0.75rem; border-radius: 8px; font-family: "Avenir Next", "Segoe UI", sans-serif;
+      font-size: 0.95rem;
+    }
+    .nav a:hover { background: #ebe4d8; }
+    .report-links a + a { margin-left: 0.65rem; }
+  </style>
+</head>
+<body>
+  <h1>Name redaction — non-Latin v2</h1>
+  <p class="nav"><a href="compare.html">Side-by-side compare</a></p>
+  <div class="dataset-tabs" role="tablist" aria-label="Data samples">
+<button type="button" class="dataset-tab" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">Sample 3 — Synthetic non-Latin v2</button>
+<button type="button" class="dataset-tab active" data-dataset="sample2-feedback" role="tab" aria-selected="true">Sample 2 — feedback</button>
+  </div>
+<section class="dataset-panel" data-dataset-panel="synthetic-v2-non-latin">
+<p class="note">Labeled synthetic names in Arabic, Chinese, Japanese, Korean, Inuktitut (520 comments). Results live in eval-results-nonlatin/.</p>
+<div class="tabs" role="tablist">
+<button type="button" class="tab active" data-tab="synthetic-v2-non-latin::original" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="true">GLiNER 0.5 + cleanup / XLM no threshold</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::threshold-0.7" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER 0.7 + cleanup / XLM 0.7</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::threshold-0.6" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER 0.6 + cleanup / XLM 0.6</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::threshold-0.55" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER 0.55 + cleanup / XLM 0.55</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::threshold-0.4" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER 0.4 + cleanup / XLM 0.4</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::threshold-0.3" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER 0.3 + cleanup / XLM 0.3</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::threshold-0.25" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER 0.25 + cleanup / XLM 0.25</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::gliner-xlm-ensemble" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER + XLM together (union on AR/ZH/JA/KO)</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::gliner-cjk-split" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER 0.5 + cleanup + CJK word-split</button>
+<button type="button" class="tab" data-tab="synthetic-v2-non-latin::gliner-cjk-xlm-ensemble" data-dataset="synthetic-v2-non-latin" role="tab" aria-selected="false">GLiNER CJK-split + XLM together</button>
+</div>
+<section class="panel active" data-panel="synthetic-v2-non-latin::original" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">First Sample 3 pass: GLiNER 0.5 with cleanup filters; XLM-RoBERTa with no threshold.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.5 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold none</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.5 + cleanup</td><td>0.762513</td><td class="report-links"><a href="gliner/2026-11-06_115738/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-06_115738/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>none</td><td>0.746612</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-06_115742/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-06_115742/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::threshold-0.7" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Sample 3 threshold sweep: GLiNER 0.7 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.7.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.7 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.7</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.7 + cleanup</td><td>0.738140</td><td class="report-links"><a href="gliner/2026-11-09_082642/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-09_082642/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.7</td><td>0.750908</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-09_082704/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-09_082704/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::threshold-0.6" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Sample 3 threshold sweep: GLiNER 0.6 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.6.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.6 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.6</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.6 + cleanup</td><td>0.755781</td><td class="report-links"><a href="gliner/2026-11-09_083228/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-09_083228/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.6</td><td>0.748783</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-09_083248/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-09_083248/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::threshold-0.55" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Sample 3 threshold sweep: GLiNER 0.55 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.55.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.55 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.55</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.55 + cleanup</td><td>0.762671</td><td class="report-links"><a href="gliner/2026-11-09_083332/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-09_083332/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.55</td><td>0.747374</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-09_083352/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-09_083352/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::threshold-0.4" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Sample 3 threshold sweep: GLiNER 0.4 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.4.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.4 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.4</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.4 + cleanup</td><td>0.780347</td><td class="report-links"><a href="gliner/2026-11-09_082751/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-09_082751/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.4</td><td>0.747998</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-09_082811/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-09_082811/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::threshold-0.3" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Sample 3 threshold sweep: GLiNER 0.3 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.3.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.3 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.3</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.3 + cleanup</td><td>0.782945</td><td class="report-links"><a href="gliner/2026-11-09_083538/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-09_083538/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.3</td><td>0.747304</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-09_083558/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-09_083558/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::threshold-0.25" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Sample 3 threshold sweep: GLiNER 0.25 with cleanup filters (drop_noise + extend_names); XLM-RoBERTa 0.25.</p>
+<ul class="thresholds">
+<li><strong>gliner</strong>: threshold 0.25 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold 0.25</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner</td><td>0.25 + cleanup</td><td>0.783454</td><td class="report-links"><a href="gliner/2026-11-09_084136/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-09_084136/report.html">Compare</a></td></tr>
+<tr><td>xlm-roberta-ner</td><td>0.25</td><td>0.746612</td><td class="report-links"><a href="xlm-roberta-ner/2026-11-09_084157/report.html">Open report</a><a href="compare.html?a=xlm-roberta-ner/2026-11-09_084157/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::gliner-xlm-ensemble" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Ensemble routing: GLiNER 0.5 + cleanup on every comment; when the comment contains Arabic / Chinese / Japanese / Korean characters, also run XLM-RoBERTa (no threshold) and redact the union of both models' spans.</p>
+<ul class="thresholds">
+<li><strong>gliner-xlm</strong>: threshold GLiNER 0.5 + cleanup ∪ XLM none (gated)</li>
+<li><strong>gliner</strong>: threshold 0.5 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold none (only if AR/ZH/JA/KO)</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner-xlm</td><td>GLiNER 0.5 + cleanup ∪ XLM none (gated)</td><td>0.829536</td><td class="report-links"><a href="gliner-xlm/2026-11-09_111248/report.html">Open report</a><a href="compare.html?a=gliner-xlm/2026-11-09_111248/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::gliner-cjk-split" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">GLiNER 0.5 with cleanup, using CJK-aware word splitting (janome for Japanese runs, jieba for Chinese runs, whitespace elsewhere — including Latin parts of mixed comments).</p>
+<ul class="thresholds">
+<li><strong>gliner-cjk-split</strong>: threshold 0.5 + cleanup + CJK split</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner-cjk-split</td><td>0.5 + cleanup + CJK split</td><td>0.811746</td><td class="report-links"><a href="gliner-cjk-split/2026-11-09_112138/report.html">Open report</a><a href="compare.html?a=gliner-cjk-split/2026-11-09_112138/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="synthetic-v2-non-latin::gliner-cjk-xlm-ensemble" data-dataset="synthetic-v2-non-latin" role="tabpanel">
+<p class="note">Both ideas combined: GLiNER 0.5 + cleanup + CJK word-split, then when the comment has AR/ZH/JA/KO characters also union XLM-RoBERTa (no threshold) spans.</p>
+<ul class="thresholds">
+<li><strong>gliner-cjk-xlm</strong>: threshold GLiNER 0.5 + cleanup + CJK ∪ XLM none (gated)</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>F1</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner-cjk-xlm</td><td>GLiNER 0.5 + cleanup + CJK ∪ XLM none (gated)</td><td>0.822719</td><td class="report-links"><a href="gliner-cjk-xlm/2026-11-09_114253/report.html">Open report</a><a href="compare.html?a=gliner-cjk-xlm/2026-11-09_114253/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+</section>
+<section class="dataset-panel active" data-dataset-panel="sample2-feedback">
+<p class="note">Real feedback sample (3,319 comments, unlabeled). Latest run: GLiNER 0.5 + cleanup, with XLM-RoBERTa union when the comment has Arabic / Chinese / Japanese / Korean characters.</p>
+<div class="tabs" role="tablist">
+<button type="button" class="tab active" data-tab="sample2-feedback::gliner-xlm-ensemble" data-dataset="sample2-feedback" role="tab" aria-selected="true">GLiNER + XLM together (union on AR/ZH/JA/KO)</button>
+</div>
+<section class="panel active" data-panel="sample2-feedback::gliner-xlm-ensemble" data-dataset="sample2-feedback" role="tabpanel">
+<p class="note">GLiNER 0.5 re-predicted with cleanup; XLM none added only when AR/ZH/JA/KO characters are present; redact the union. Predicted spans dropped from ~1418 (no cleanup) to 115.</p>
+<ul class="thresholds">
+<li><strong>gliner-xlm</strong>: threshold GLiNER 0.5 + cleanup ∪ XLM none (gated)</li>
+<li><strong>gliner</strong>: threshold 0.5 + cleanup</li>
+<li><strong>xlm-roberta-ner</strong>: threshold none (only if AR/ZH/JA/KO)</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>Total redactions made</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner-xlm</td><td>GLiNER 0.5 + cleanup ∪ XLM none (gated)</td><td>115</td><td class="report-links"><a href="gliner-xlm/2026-11-09_113811/report.html">Open report</a><a href="compare.html?a=gliner-xlm/2026-11-09_113811/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+</section>
+  <script>
+    var STORAGE_KEY = 'evalComparisonSelection:Name redaction — non-Latin v2';
+    function saveSelection(datasetId, runId) {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ datasetId: datasetId, runId: runId }));
+      } catch (e) {}
+    }
+    function loadSelection() {
+      try {
+        return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+    function activateDataset(id) {
+      document.querySelectorAll('.dataset-tab').forEach(function (t) {
+        var on = t.getAttribute('data-dataset') === id;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.dataset-panel').forEach(function (panel) {
+        panel.classList.toggle('active', panel.getAttribute('data-dataset-panel') === id);
+      });
+    }
+    function activateRun(dataset, id) {
+      document.querySelectorAll('.tab[data-dataset="' + dataset + '"]').forEach(function (t) {
+        var on = t.getAttribute('data-tab') === id;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.panel[data-dataset="' + dataset + '"]').forEach(function (panel) {
+        panel.classList.toggle('active', panel.getAttribute('data-panel') === id);
+      });
+    }
+    document.querySelectorAll('.dataset-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var id = tab.getAttribute('data-dataset');
+        activateDataset(id);
+        var activeRun = document.querySelector('.tab.active[data-dataset="' + id + '"]');
+        saveSelection(id, activeRun ? activeRun.getAttribute('data-tab') : null);
+      });
+    });
+    document.querySelectorAll('.tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var id = tab.getAttribute('data-tab');
+        var dataset = tab.getAttribute('data-dataset');
+        activateRun(dataset, id);
+        saveSelection(dataset, id);
+      });
+    });
+    var saved = loadSelection();
+    if (saved && saved.datasetId) {
+      activateDataset(saved.datasetId);
+      if (saved.runId) activateRun(saved.datasetId, saved.runId);
+    } else {
+      var activeDataset = document.querySelector('.dataset-tab.active');
+      var activeRun = document.querySelector('.tab.active');
+      if (activeDataset) {
+        saveSelection(
+          activeDataset.getAttribute('data-dataset'),
+          activeRun ? activeRun.getAttribute('data-tab') : null
+        );
+      }
+    }
+  </script>
+</body>
+</html>

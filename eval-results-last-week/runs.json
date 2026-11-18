@@ -1,0 +1,21 @@
+{
+  "pageTitle": "Last week feedback — name redaction",
+  "activeDatasetId": "feedback-last-week",
+  "activeRunId": "default",
+  "datasets": [
+    {
+      "id": "feedback-last-week",
+      "label": "Feedback — last week export",
+      "notes": "Unlabeled Canada.ca feedback (22,200 comments from feedback-last-weekk.json). Use --unlabeled; reports count redactions, not F1.",
+      "runs": [
+        {
+          "id": "default",
+          "label": "Latest run",
+          "notes": "Fill in after scoring models.",
+          "thresholds": {},
+          "results": {}
+        }
+      ]
+    }
+  ]
+}
