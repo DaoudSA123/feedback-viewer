@@ -1,0 +1,50 @@
+{
+  "pageTitle" : "Feedback last week — name redaction",
+  "activeDatasetId" : "feedback-last-week",
+  "activeRunId" : "t0.8",
+  "datasets" : [ {
+    "id" : "feedback-last-week",
+    "label" : "Feedback — last week export",
+    "runs" : [ {
+      "id" : "t0.5",
+      "label" : "GLiNER 0.5",
+      "notes" : "GLiNER threshold 0.5 with cleanup filters.",
+      "thresholds" : {
+        "gliner" : "0.5 + cleanup"
+      },
+      "results" : {
+        "gliner" : "2026-11-18_144031"
+      }
+    }, {
+      "id" : "t0.6",
+      "label" : "GLiNER 0.6",
+      "notes" : "GLiNER threshold 0.6 with cleanup filters.",
+      "thresholds" : {
+        "gliner" : "0.6 + cleanup"
+      },
+      "results" : {
+        "gliner" : "2026-11-18_150548"
+      }
+    }, {
+      "id" : "t0.7",
+      "label" : "GLiNER 0.7",
+      "notes" : "GLiNER threshold 0.7 with cleanup filters.",
+      "thresholds" : {
+        "gliner" : "0.7 + cleanup"
+      },
+      "results" : {
+        "gliner" : "2026-11-18_141234"
+      }
+    }, {
+      "id" : "t0.8",
+      "label" : "GLiNER 0.8",
+      "notes" : "GLiNER threshold 0.8 with cleanup filters.",
+      "thresholds" : {
+        "gliner" : "0.8 + cleanup"
+      },
+      "results" : {
+        "gliner" : "2026-11-18_153219"
+      }
+    } ]
+  } ]
+}

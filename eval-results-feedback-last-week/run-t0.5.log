@@ -1,0 +1,541 @@
+============================================
+ Last-week feedback eval: gliner
+============================================
+Data: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-data/feedback_last_week_eval.ndjson (   22200 comments)
+Predictions: eval-data/predictions/feedback-last-week/gliner-t0.5.jsonl
+Results: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-results-feedback-last-week
+
+/Users/daoud.aslan/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Reading comments from: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-data/feedback_last_week_eval.ndjson
+Comments loaded: 22200
+Model nickname: gliner
+
+Loading GLiNER model urchade/gliner_multi-v2.1 (first time may download)...
+GLiNER confidence threshold: 0.5
+GLiNER cleanup filters: ON (role lists + ordinary-word dictionary)
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]/Users/daoud.aslan/Library/Python/3.9/lib/python/site-packages/huggingface_hub/file_download.py:949: FutureWarning: `resume_download` is deprecated and will be removed in version 1.0.0. Downloads always resume when possible. If you want to force a new download, use `force_download=True`.
+  warnings.warn(
+Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 393.89it/s]
+/Users/daoud.aslan/Library/Python/3.9/lib/python/site-packages/transformers/convert_slow_tokenizer.py:566: UserWarning: The sentencepiece tokenizer that you are converting to a fast tokenizer uses the byte fallback option which is not implemented in the fast tokenizers. In practice this means that the fast version of the tokenizer can produce unknown tokens whereas the sentencepiece version would have converted these unknown tokens into a sequence of byte tokens matching the original piece of text.
+  warnings.warn(
+Asking to truncate to max_length but no maximum length is provided and the model has no predefined maximum length. Default to no truncation.
+  GLiNER progress: 1/22200
+  GLiNER progress: 50/22200
+  GLiNER progress: 100/22200
+  GLiNER progress: 150/22200
+  GLiNER progress: 200/22200
+  GLiNER progress: 250/22200
+  GLiNER progress: 300/22200
+  GLiNER progress: 350/22200
+  GLiNER progress: 400/22200
+  GLiNER progress: 450/22200
+  GLiNER progress: 500/22200
+  GLiNER progress: 550/22200
+  GLiNER progress: 600/22200
+  GLiNER progress: 650/22200
+  GLiNER progress: 700/22200
+  GLiNER progress: 750/22200
+  GLiNER progress: 800/22200
+  GLiNER progress: 850/22200
+  GLiNER progress: 900/22200
+  GLiNER progress: 950/22200
+  GLiNER progress: 1000/22200
+  GLiNER progress: 1050/22200
+  GLiNER progress: 1100/22200
+  GLiNER progress: 1150/22200
+  GLiNER progress: 1200/22200
+  GLiNER progress: 1250/22200
+  GLiNER progress: 1300/22200
+  GLiNER progress: 1350/22200
+  GLiNER progress: 1400/22200
+  GLiNER progress: 1450/22200
+  GLiNER progress: 1500/22200
+  GLiNER progress: 1550/22200
+  GLiNER progress: 1600/22200
+  GLiNER progress: 1650/22200
+  GLiNER progress: 1700/22200
+  GLiNER progress: 1750/22200
+  GLiNER progress: 1800/22200
+  GLiNER progress: 1850/22200
+  GLiNER progress: 1900/22200
+  GLiNER progress: 1950/22200
+  GLiNER progress: 2000/22200
+  GLiNER progress: 2050/22200
+  GLiNER progress: 2100/22200
+  GLiNER progress: 2150/22200
+  GLiNER progress: 2200/22200
+  GLiNER progress: 2250/22200
+  GLiNER progress: 2300/22200
+  GLiNER progress: 2350/22200
+  GLiNER progress: 2400/22200
+  GLiNER progress: 2450/22200
+  GLiNER progress: 2500/22200
+  GLiNER progress: 2550/22200
+  GLiNER progress: 2600/22200
+  GLiNER progress: 2650/22200
+  GLiNER progress: 2700/22200
+  GLiNER progress: 2750/22200
+  GLiNER progress: 2800/22200
+  GLiNER progress: 2850/22200
+  GLiNER progress: 2900/22200
+  GLiNER progress: 2950/22200
+  GLiNER progress: 3000/22200
+  GLiNER progress: 3050/22200
+  GLiNER progress: 3100/22200
+  GLiNER progress: 3150/22200
+  GLiNER progress: 3200/22200
+  GLiNER progress: 3250/22200
+  GLiNER progress: 3300/22200
+  GLiNER progress: 3350/22200
+  GLiNER progress: 3400/22200
+  GLiNER progress: 3450/22200
+  GLiNER progress: 3500/22200
+  GLiNER progress: 3550/22200
+  GLiNER progress: 3600/22200
+  GLiNER progress: 3650/22200
+  GLiNER progress: 3700/22200
+  GLiNER progress: 3750/22200
+  GLiNER progress: 3800/22200
+  GLiNER progress: 3850/22200
+  GLiNER progress: 3900/22200
+  GLiNER progress: 3950/22200
+  GLiNER progress: 4000/22200
+  GLiNER progress: 4050/22200
+  GLiNER progress: 4100/22200
+  GLiNER progress: 4150/22200
+  GLiNER progress: 4200/22200
+  GLiNER progress: 4250/22200
+  GLiNER progress: 4300/22200
+  GLiNER progress: 4350/22200
+  GLiNER progress: 4400/22200
+  GLiNER progress: 4450/22200
+  GLiNER progress: 4500/22200
+  GLiNER progress: 4550/22200
+  GLiNER progress: 4600/22200
+  GLiNER progress: 4650/22200
+  GLiNER progress: 4700/22200
+  GLiNER progress: 4750/22200
+  GLiNER progress: 4800/22200
+  GLiNER progress: 4850/22200
+  GLiNER progress: 4900/22200
+  GLiNER progress: 4950/22200
+  GLiNER progress: 5000/22200
+  GLiNER progress: 5050/22200
+  GLiNER progress: 5100/22200
+  GLiNER progress: 5150/22200
+  GLiNER progress: 5200/22200
+  GLiNER progress: 5250/22200
+  GLiNER progress: 5300/22200
+  GLiNER progress: 5350/22200
+  GLiNER progress: 5400/22200
+  GLiNER progress: 5450/22200
+  GLiNER progress: 5500/22200
+  GLiNER progress: 5550/22200
+  GLiNER progress: 5600/22200
+  GLiNER progress: 5650/22200
+  GLiNER progress: 5700/22200
+  GLiNER progress: 5750/22200
+  GLiNER progress: 5800/22200
+  GLiNER progress: 5850/22200
+  GLiNER progress: 5900/22200
+  GLiNER progress: 5950/22200
+  GLiNER progress: 6000/22200
+  GLiNER progress: 6050/22200
+  GLiNER progress: 6100/22200
+  GLiNER progress: 6150/22200
+  GLiNER progress: 6200/22200
+  GLiNER progress: 6250/22200
+  GLiNER progress: 6300/22200
+  GLiNER progress: 6350/22200
+  GLiNER progress: 6400/22200
+  GLiNER progress: 6450/22200
+  GLiNER progress: 6500/22200
+  GLiNER progress: 6550/22200
+  GLiNER progress: 6600/22200
+  GLiNER progress: 6650/22200
+  GLiNER progress: 6700/22200
+  GLiNER progress: 6750/22200
+  GLiNER progress: 6800/22200
+  GLiNER progress: 6850/22200
+  GLiNER progress: 6900/22200
+  GLiNER progress: 6950/22200
+  GLiNER progress: 7000/22200
+  GLiNER progress: 7050/22200
+  GLiNER progress: 7100/22200
+  GLiNER progress: 7150/22200
+  GLiNER progress: 7200/22200
+  GLiNER progress: 7250/22200
+  GLiNER progress: 7300/22200
+  GLiNER progress: 7350/22200
+  GLiNER progress: 7400/22200
+  GLiNER progress: 7450/22200
+  GLiNER progress: 7500/22200
+  GLiNER progress: 7550/22200
+  GLiNER progress: 7600/22200
+  GLiNER progress: 7650/22200
+  GLiNER progress: 7700/22200
+  GLiNER progress: 7750/22200
+  GLiNER progress: 7800/22200
+  GLiNER progress: 7850/22200
+  GLiNER progress: 7900/22200
+  GLiNER progress: 7950/22200
+  GLiNER progress: 8000/22200
+  GLiNER progress: 8050/22200
+  GLiNER progress: 8100/22200
+  GLiNER progress: 8150/22200
+  GLiNER progress: 8200/22200
+  GLiNER progress: 8250/22200
+  GLiNER progress: 8300/22200
+  GLiNER progress: 8350/22200
+  GLiNER progress: 8400/22200
+  GLiNER progress: 8450/22200
+  GLiNER progress: 8500/22200
+  GLiNER progress: 8550/22200
+  GLiNER progress: 8600/22200
+  GLiNER progress: 8650/22200
+  GLiNER progress: 8700/22200
+  GLiNER progress: 8750/22200
+  GLiNER progress: 8800/22200
+  GLiNER progress: 8850/22200
+  GLiNER progress: 8900/22200
+  GLiNER progress: 8950/22200
+  GLiNER progress: 9000/22200
+  GLiNER progress: 9050/22200
+  GLiNER progress: 9100/22200
+  GLiNER progress: 9150/22200
+  GLiNER progress: 9200/22200
+  GLiNER progress: 9250/22200
+  GLiNER progress: 9300/22200
+  GLiNER progress: 9350/22200
+  GLiNER progress: 9400/22200
+  GLiNER progress: 9450/22200
+  GLiNER progress: 9500/22200
+  GLiNER progress: 9550/22200
+  GLiNER progress: 9600/22200
+  GLiNER progress: 9650/22200
+  GLiNER progress: 9700/22200
+  GLiNER progress: 9750/22200
+  GLiNER progress: 9800/22200
+  GLiNER progress: 9850/22200
+  GLiNER progress: 9900/22200
+  GLiNER progress: 9950/22200
+  GLiNER progress: 10000/22200
+  GLiNER progress: 10050/22200
+  GLiNER progress: 10100/22200
+  GLiNER progress: 10150/22200
+  GLiNER progress: 10200/22200
+  GLiNER progress: 10250/22200
+  GLiNER progress: 10300/22200
+  GLiNER progress: 10350/22200
+  GLiNER progress: 10400/22200
+  GLiNER progress: 10450/22200
+  GLiNER progress: 10500/22200
+  GLiNER progress: 10550/22200
+  GLiNER progress: 10600/22200
+  GLiNER progress: 10650/22200
+  GLiNER progress: 10700/22200
+  GLiNER progress: 10750/22200
+  GLiNER progress: 10800/22200
+  GLiNER progress: 10850/22200
+  GLiNER progress: 10900/22200
+  GLiNER progress: 10950/22200
+  GLiNER progress: 11000/22200
+  GLiNER progress: 11050/22200
+  GLiNER progress: 11100/22200
+  GLiNER progress: 11150/22200
+  GLiNER progress: 11200/22200
+  GLiNER progress: 11250/22200
+  GLiNER progress: 11300/22200
+  GLiNER progress: 11350/22200
+  GLiNER progress: 11400/22200
+  GLiNER progress: 11450/22200
+  GLiNER progress: 11500/22200
+  GLiNER progress: 11550/22200
+  GLiNER progress: 11600/22200
+  GLiNER progress: 11650/22200
+  GLiNER progress: 11700/22200
+  GLiNER progress: 11750/22200
+  GLiNER progress: 11800/22200
+  GLiNER progress: 11850/22200
+  GLiNER progress: 11900/22200
+  GLiNER progress: 11950/22200
+  GLiNER progress: 12000/22200
+  GLiNER progress: 12050/22200
+  GLiNER progress: 12100/22200
+  GLiNER progress: 12150/22200
+  GLiNER progress: 12200/22200
+  GLiNER progress: 12250/22200
+  GLiNER progress: 12300/22200
+  GLiNER progress: 12350/22200
+  GLiNER progress: 12400/22200
+  GLiNER progress: 12450/22200
+  GLiNER progress: 12500/22200
+  GLiNER progress: 12550/22200
+  GLiNER progress: 12600/22200
+  GLiNER progress: 12650/22200
+  GLiNER progress: 12700/22200
+  GLiNER progress: 12750/22200
+  GLiNER progress: 12800/22200
+  GLiNER progress: 12850/22200
+  GLiNER progress: 12900/22200
+  GLiNER progress: 12950/22200
+  GLiNER progress: 13000/22200
+  GLiNER progress: 13050/22200
+  GLiNER progress: 13100/22200
+  GLiNER progress: 13150/22200
+  GLiNER progress: 13200/22200
+  GLiNER progress: 13250/22200
+  GLiNER progress: 13300/22200
+  GLiNER progress: 13350/22200
+  GLiNER progress: 13400/22200
+  GLiNER progress: 13450/22200
+  GLiNER progress: 13500/22200
+  GLiNER progress: 13550/22200
+  GLiNER progress: 13600/22200
+  GLiNER progress: 13650/22200
+  GLiNER progress: 13700/22200
+  GLiNER progress: 13750/22200
+  GLiNER progress: 13800/22200
+  GLiNER progress: 13850/22200
+  GLiNER progress: 13900/22200
+  GLiNER progress: 13950/22200
+  GLiNER progress: 14000/22200
+  GLiNER progress: 14050/22200
+  GLiNER progress: 14100/22200
+  GLiNER progress: 14150/22200
+  GLiNER progress: 14200/22200
+  GLiNER progress: 14250/22200
+  GLiNER progress: 14300/22200
+  GLiNER progress: 14350/22200
+  GLiNER progress: 14400/22200
+  GLiNER progress: 14450/22200
+  GLiNER progress: 14500/22200
+  GLiNER progress: 14550/22200
+  GLiNER progress: 14600/22200
+  GLiNER progress: 14650/22200
+  GLiNER progress: 14700/22200
+  GLiNER progress: 14750/22200
+  GLiNER progress: 14800/22200
+  GLiNER progress: 14850/22200
+  GLiNER progress: 14900/22200
+  GLiNER progress: 14950/22200
+  GLiNER progress: 15000/22200
+  GLiNER progress: 15050/22200
+  GLiNER progress: 15100/22200
+  GLiNER progress: 15150/22200
+  GLiNER progress: 15200/22200
+  GLiNER progress: 15250/22200
+  GLiNER progress: 15300/22200
+  GLiNER progress: 15350/22200
+  GLiNER progress: 15400/22200
+  GLiNER progress: 15450/22200
+  GLiNER progress: 15500/22200
+  GLiNER progress: 15550/22200
+  GLiNER progress: 15600/22200
+  GLiNER progress: 15650/22200
+  GLiNER progress: 15700/22200
+  GLiNER progress: 15750/22200
+  GLiNER progress: 15800/22200
+  GLiNER progress: 15850/22200
+  GLiNER progress: 15900/22200
+  GLiNER progress: 15950/22200
+  GLiNER progress: 16000/22200
+  GLiNER progress: 16050/22200
+  GLiNER progress: 16100/22200
+  GLiNER progress: 16150/22200
+  GLiNER progress: 16200/22200
+  GLiNER progress: 16250/22200
+  GLiNER progress: 16300/22200
+  GLiNER progress: 16350/22200
+  GLiNER progress: 16400/22200
+  GLiNER progress: 16450/22200
+  GLiNER progress: 16500/22200
+  GLiNER progress: 16550/22200
+  GLiNER progress: 16600/22200
+  GLiNER progress: 16650/22200
+  GLiNER progress: 16700/22200
+  GLiNER progress: 16750/22200
+  GLiNER progress: 16800/22200
+  GLiNER progress: 16850/22200
+  GLiNER progress: 16900/22200
+  GLiNER progress: 16950/22200
+  GLiNER progress: 17000/22200
+  GLiNER progress: 17050/22200
+  GLiNER progress: 17100/22200
+  GLiNER progress: 17150/22200
+  GLiNER progress: 17200/22200
+  GLiNER progress: 17250/22200
+  GLiNER progress: 17300/22200
+  GLiNER progress: 17350/22200
+  GLiNER progress: 17400/22200
+  GLiNER progress: 17450/22200
+  GLiNER progress: 17500/22200
+  GLiNER progress: 17550/22200
+  GLiNER progress: 17600/22200
+  GLiNER progress: 17650/22200
+  GLiNER progress: 17700/22200
+  GLiNER progress: 17750/22200
+  GLiNER progress: 17800/22200
+  GLiNER progress: 17850/22200
+  GLiNER progress: 17900/22200
+  GLiNER progress: 17950/22200
+  GLiNER progress: 18000/22200
+  GLiNER progress: 18050/22200
+  GLiNER progress: 18100/22200
+  GLiNER progress: 18150/22200
+  GLiNER progress: 18200/22200
+  GLiNER progress: 18250/22200
+  GLiNER progress: 18300/22200
+  GLiNER progress: 18350/22200
+  GLiNER progress: 18400/22200
+  GLiNER progress: 18450/22200
+  GLiNER progress: 18500/22200
+  GLiNER progress: 18550/22200
+  GLiNER progress: 18600/22200
+  GLiNER progress: 18650/22200
+  GLiNER progress: 18700/22200
+  GLiNER progress: 18750/22200
+  GLiNER progress: 18800/22200
+  GLiNER progress: 18850/22200
+  GLiNER progress: 18900/22200
+  GLiNER progress: 18950/22200
+  GLiNER progress: 19000/22200
+  GLiNER progress: 19050/22200
+  GLiNER progress: 19100/22200
+  GLiNER progress: 19150/22200
+  GLiNER progress: 19200/22200
+  GLiNER progress: 19250/22200
+  GLiNER progress: 19300/22200
+  GLiNER progress: 19350/22200
+  GLiNER progress: 19400/22200
+  GLiNER progress: 19450/22200
+  GLiNER progress: 19500/22200
+  GLiNER progress: 19550/22200
+  GLiNER progress: 19600/22200
+  GLiNER progress: 19650/22200
+  GLiNER progress: 19700/22200
+  GLiNER progress: 19750/22200
+  GLiNER progress: 19800/22200
+  GLiNER progress: 19850/22200
+  GLiNER progress: 19900/22200
+  GLiNER progress: 19950/22200
+  GLiNER progress: 20000/22200
+  GLiNER progress: 20050/22200
+  GLiNER progress: 20100/22200
+  GLiNER progress: 20150/22200
+  GLiNER progress: 20200/22200
+  GLiNER progress: 20250/22200
+  GLiNER progress: 20300/22200
+  GLiNER progress: 20350/22200
+  GLiNER progress: 20400/22200
+  GLiNER progress: 20450/22200
+  GLiNER progress: 20500/22200
+  GLiNER progress: 20550/22200
+  GLiNER progress: 20600/22200
+  GLiNER progress: 20650/22200
+  GLiNER progress: 20700/22200
+  GLiNER progress: 20750/22200
+  GLiNER progress: 20800/22200
+  GLiNER progress: 20850/22200
+  GLiNER progress: 20900/22200
+  GLiNER progress: 20950/22200
+  GLiNER progress: 21000/22200
+  GLiNER progress: 21050/22200
+  GLiNER progress: 21100/22200
+  GLiNER progress: 21150/22200
+  GLiNER progress: 21200/22200
+  GLiNER progress: 21250/22200
+  GLiNER progress: 21300/22200
+  GLiNER progress: 21350/22200
+  GLiNER progress: 21400/22200
+  GLiNER progress: 21450/22200
+  GLiNER progress: 21500/22200
+  GLiNER progress: 21550/22200
+  GLiNER progress: 21600/22200
+  GLiNER progress: 21650/22200
+  GLiNER progress: 21700/22200
+  GLiNER progress: 21750/22200
+  GLiNER progress: 21800/22200
+  GLiNER progress: 21850/22200
+  GLiNER progress: 21900/22200
+  GLiNER progress: 21950/22200
+  GLiNER progress: 22000/22200
+  GLiNER progress: 22050/22200
+  GLiNER progress: 22100/22200
+  GLiNER progress: 22150/22200
+  GLiNER progress: 22200/22200
+
+Wrote predictions: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-data/predictions/feedback-last-week/gliner-t0.5.jsonl
+Rows: 22200  (prediction errors recorded: 0)
+Next step: score them with:
+  ./scripts/run-name-eval.sh gliner /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-data/predictions/feedback-last-week/gliner-t0.5.jsonl
+============================================
+ Name redaction evaluation
+============================================
+Project folder: /Users/daoud.aslan/Documents/GitHub/feedback-viewer
+Model nickname: gliner
+
+Step 1/3: Compiling the evaluator (this can take a minute the first time)...
+Step 2/3: Building the Java classpath...
+Step 3/3: Scoring comments...
+
+Project root: /Users/daoud.aslan/Documents/GitHub/feedback-viewer
+Reading labels from: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-data/feedback_last_week_eval.ndjson
+Writing results to: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-results-feedback-last-week/gliner/2026-11-18_144031
+Mode: unlabeled (no gold-name F1; prediction/redaction reports only)
+
+TRUST CHECKS
+  Total comments: 22200
+  Unique IDs: 22200 (duplicates: 0)
+  Languages: {en=17066, fr=5042, es=18, tr=5, pt=4, ar=36, EN=16, bn=2, ru=1, hi=1, fa=4, FR=1, zh-TW=1, am=1, af=2}
+  Splits (info only, NOT used to filter): {(blank)=22200}
+  shouldRedact: {=22200}
+  Scored in main F1: 22200
+  Policy rows (shown separately): 0
+  Result: PASSED
+
+Guess source: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-data/predictions/feedback-last-week/gliner-t0.5.jsonl
+
+NAME REDACTION EVALUATION SUMMARY
+=================================
+Model nickname: gliner
+Run timestamp: 2026-11-18_144031
+Guess source: External predictions file: gliner-t0.5.jsonl
+
+What was scored
+- All 22200 labeled comments (dev/test split IGNORED)
+- Main F1 uses 22200 comments (excludes 0 policy_decision rows)
+- Matching rule: trim whitespace, then gold is found if predictions cover all its letters (split spans OK; spaces/punctuation in the gold name ignored)
+- Model prediction failures recorded (not dropped): 0
+
+ENGLISH
+  comments=17066  gold_names=0  predicted_names=697
+  true_positives=0  false_positives=697  false_negatives=0
+  precision=0.0000  recall=0.0000  F1=0.0000
+  hard_negative_comments=0  hard_negative_correct=0  hard_negative_accuracy=0.0000
+
+FRENCH
+  comments=5042  gold_names=0  predicted_names=162
+  true_positives=0  false_positives=162  false_negatives=0
+  precision=0.0000  recall=0.0000  F1=0.0000
+  hard_negative_comments=0  hard_negative_correct=0  hard_negative_accuracy=0.0000
+
+COMBINED
+  comments=22200  gold_names=0  predicted_names=884
+  true_positives=0  false_positives=884  false_negatives=0
+  precision=0.0000  recall=0.0000  F1=0.0000
+  hard_negative_comments=0  hard_negative_correct=0  hard_negative_accuracy=0.0000
+
+POLICY_DECISION (not in main F1)
+  comments=0  predicted_spans=0  gold_spans=0
+
+
+Evaluation finished.
+
+WHERE TO LOOK:
+  1. This Terminal window (summary printed above)
+  2. Overview of every model: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-results-feedback-last-week/index.html
+  3. This run's detailed report: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-results-feedback-last-week/gliner/2026-11-18_144031/report.html
+  4. Excel numbers: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-results-feedback-last-week/gliner/2026-11-18_144031/summary.csv
+  5. Every comment: /Users/daoud.aslan/Documents/GitHub/feedback-viewer/eval-results-feedback-last-week/gliner/2026-11-18_144031/per_comment.csv

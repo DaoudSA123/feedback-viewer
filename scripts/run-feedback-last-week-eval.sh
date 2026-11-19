@@ -19,8 +19,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 DATA="$ROOT/eval-data/feedback_last_week_eval.ndjson"
-PRED_DIR="$ROOT/eval-data/predictions/last-week"
-RESULTS_DIR="$ROOT/eval-results-last-week"
+PRED_DIR="$ROOT/eval-data/predictions/feedback-last-week"
+RESULTS_DIR="$ROOT/eval-results-feedback-last-week"
 JAVA_COMMON=(--data="$DATA" --results-dir="$RESULTS_DIR" --unlabeled)
 
 MODEL_ID="${1:-}"
@@ -47,6 +47,9 @@ while [[ $i -lt ${#args[@]} ]]; do
   a="${args[$i]}"
   if [[ "$a" == --out ]]; then
     i=$((i + 1))
+    if [[ $i -lt ${#args[@]} ]]; then
+      PRED_OUT="${args[$i]}"
+    fi
   elif [[ "$a" == --out=* ]]; then
     PRED_OUT="${a#--out=}"
   elif [[ "$a" == --data || "$a" == --data=* || "$a" == --results-dir || "$a" == --results-dir=* || "$a" == --unlabeled ]]; then
