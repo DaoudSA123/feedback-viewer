@@ -1,0 +1,202 @@
+package ca.gc.tbs;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import jakarta.servlet.ServletContext;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import nz.net.ultraq.thymeleaf.layoutdialect.LayoutDialect;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.support.ResourceBundleMessageSource;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.context.support.StaticWebApplicationContext;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+import org.thymeleaf.spring6.expression.ThymeleafEvaluationContext;
+import org.thymeleaf.templatemode.TemplateMode;
+import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+class AdobeAnalyticsTemplateTest {
+
+  private static final String STAGING_SRC =
+      "https://assets.adobedtm.com/be5dfd287373/994f2c60afa3/launch-5049cf5b7619-staging.min.js";
+  private static final String PROD_SRC =
+      "https://assets.adobedtm.com/be5dfd287373/994f2c60afa3/launch-fd35fe39edac.min.js";
+
+  private SpringTemplateEngine engine;
+  private StaticWebApplicationContext applicationContext;
+  private Map<String, Object> properties;
+  private ThymeleafEvaluationContext evaluationContext;
+
+  @BeforeEach
+  void setUp() {
+    ClassLoaderTemplateResolver resolver = new ClassLoaderTemplateResolver();
+    resolver.setPrefix("templates/");
+    resolver.setSuffix(".html");
+    resolver.setTemplateMode(TemplateMode.HTML);
+    resolver.setCharacterEncoding("UTF-8");
+
+    ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
+    messages.setBasename("messages");
+    messages.setDefaultEncoding("UTF-8");
+    // The layouts reference #{description}, which has no entry. Don't fail the render on it.
+    messages.setUseCodeAsDefaultMessage(true);
+
+    engine = new SpringTemplateEngine();
+    engine.setTemplateResolver(resolver);
+    engine.setMessageSource(messages);
+    engine.addDialect(new LayoutDialect());
+    engine.addDialect(new SpringSecurityDialect());
+
+    applicationContext = new StaticWebApplicationContext();
+    applicationContext.refresh();
+    properties = new HashMap<>();
+    applicationContext
+        .getEnvironment()
+        .getPropertySources()
+        .addFirst(new org.springframework.core.env.MapPropertySource("test", properties));
+    applicationContext
+        .getBeanFactory()
+        .registerSingleton(
+            "webSecurityExpressionHandler", new DefaultWebSecurityExpressionHandler());
+    evaluationContext = new ThymeleafEvaluationContext(applicationContext, null);
+  }
+
+  @AfterEach
+  void tearDown() {
+    SecurityContextHolder.clearContext();
+  }
+
+  @Test
+  void anonymousEnglishLoginUsesTheStagingContainerAndPublicMetadata() throws Exception {
+    String html = render("login_en", STAGING_SRC, anonymous(), "en", Locale.ENGLISH);
+
+    assertThat(html).contains("src=\"" + STAGING_SRC + "\"");
+    assertThat(html).doesNotContain(PROD_SRC);
+    assertThat(html.indexOf(STAGING_SRC)).isLessThan(html.indexOf("wet-en.js"));
+    assertThat(html).contains("var adobeLoginStatus = \"2\";");
+    assertThat(html).doesNotContain("var adobeLoginStatus = \"1\";");
+    assertThat(html).contains("event: \"pageLoad\"");
+    assertThat(html).contains("language: \"eng\"");
+    assertThat(html).contains("creator: \"Service Canada\"");
+    assertThat(html).contains("siteName: \"ESDC-EDSC_FeedbackViewer\"");
+    assertThat(html).contains("window.adobeDataLayer = window.adobeDataLayer || [];");
+    assertThat(html).contains("if (window._satellite)");
+    assertThat(html.indexOf("pageBottom")).isLessThan(html.lastIndexOf("</body>"));
+    assertThat(html).contains("Please sign in");
+    assertThat(html).doesNotContain("data-gc-analytics");
+  }
+
+  @Test
+  void authenticatedPageIsMarkedSecure() throws Exception {
+    Authentication user =
+        new UsernamePasswordAuthenticationToken(
+            "analyst", "pw", AuthorityUtils.createAuthorityList("USER"));
+    String html = render("login_en", STAGING_SRC, user, "en", Locale.ENGLISH);
+
+    assertThat(html).contains("var adobeLoginStatus = \"1\";");
+    assertThat(html).doesNotContain("var adobeLoginStatus = \"2\";");
+  }
+
+  @Test
+  void frenchLoginUsesFrenchMetadataAndTheFrenchLayout() throws Exception {
+    String html = render("login_fr", STAGING_SRC, anonymous(), "fr", Locale.FRENCH);
+
+    assertThat(html).contains("src=\"" + STAGING_SRC + "\"");
+    assertThat(html.indexOf(STAGING_SRC)).isLessThan(html.indexOf("wet-fr.js"));
+    assertThat(html).contains("language: \"fra\"");
+    assertThat(html).contains("creator: \"Service Canada\"");
+    assertThat(html).contains("siteName: \"ESDC-EDSC_FeedbackViewer\"");
+    assertThat(html).contains("Veuillez vous connecter");
+    assertThat(html).contains("var adobeLoginStatus = \"2\";");
+  }
+
+  @Test
+  void wideLayoutsCarryTheSameSnippet() throws Exception {
+    String english = render("wide_en", STAGING_SRC, anonymous(), "en", Locale.ENGLISH);
+    String french = render("wide_fr", PROD_SRC, anonymous(), "fr", Locale.FRENCH);
+
+    assertThat(english).contains(STAGING_SRC).contains("language: \"eng\"");
+    assertThat(french).contains(PROD_SRC).contains("language: \"fra\"");
+    assertThat(french).doesNotContain("launch-5049cf5b7619-staging");
+  }
+
+  @Test
+  void blankContainerRendersNoAnalytics() throws Exception {
+    String html = render("login_en", null, anonymous(), "en", Locale.ENGLISH);
+
+    assertThat(html).doesNotContain("adobedtm");
+    assertThat(html).doesNotContain("adobeDataLayer");
+    assertThat(html).doesNotContain("pageBottom");
+    assertThat(html).contains("Please sign in");
+  }
+
+  @Test
+  void propertyFilesKeepStagingAndProductionApart() throws Exception {
+    String defaults = read("application.properties");
+    String prod = read("application-prod.properties");
+
+    assertThat(defaults).contains("launch-5049cf5b7619-staging.min.js");
+    assertThat(defaults).doesNotContain("launch-fd35fe39edac.min.js");
+    assertThat(prod).contains("launch-fd35fe39edac.min.js");
+    assertThat(prod).doesNotContain("launch-5049cf5b7619-staging.min.js");
+  }
+
+  private String render(
+      String template,
+      String launchSrc,
+      Authentication authentication,
+      String lang,
+      Locale locale) {
+    if (launchSrc == null) {
+      properties.remove("adobe.analytics.launch-src");
+    } else {
+      properties.put("adobe.analytics.launch-src", launchSrc);
+    }
+    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+    ServletContext servletContext = new MockServletContext();
+    servletContext.setAttribute(
+        WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, applicationContext);
+    MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+    request.getSession().setAttribute("lang", lang);
+    request.getSession().setAttribute("altLang", "en".equals(lang) ? "fr" : "en");
+    request.getSession().setAttribute("altLangText", "en".equals(lang) ? "Français" : "English");
+    request
+        .getSession()
+        .setAttribute("langUrl", "/login?lang=" + ("en".equals(lang) ? "fr" : "en"));
+
+    JakartaServletWebApplication application =
+        JakartaServletWebApplication.buildApplication(servletContext);
+    WebContext context =
+        new WebContext(application.buildExchange(request, new MockHttpServletResponse()), locale);
+    context.setVariable(
+        ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
+        evaluationContext);
+    return engine.process(template, context);
+  }
+
+  private static Authentication anonymous() {
+    return new AnonymousAuthenticationToken(
+        "key", "anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"));
+  }
+
+  private static String read(String classpathFile) throws Exception {
+    return new String(new ClassPathResource(classpathFile).getInputStream().readAllBytes());
+  }
+}
