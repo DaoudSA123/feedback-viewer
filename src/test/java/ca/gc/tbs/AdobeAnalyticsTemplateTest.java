@@ -90,8 +90,10 @@ class AdobeAnalyticsTemplateTest {
     assertThat(html).doesNotContain(PROD_SRC);
     assertThat(html.indexOf(STAGING_SRC)).isLessThan(html.indexOf("wet-en.js"));
     assertThat(html).contains("name=\"dcterms.language\" content=\"eng\"");
-    assertThat(html).contains("name=\"dcterms.creator\" content=\"Service Canada\"");
-    assertThat(html).contains("name=\"gcaaterms.sitename\" content=\"ESDC-EDSC_FeedbackViewer\"");
+    assertThat(html).contains("name=\"dcterms.creator\" content=\"Digital Transformation Canada\"");
+    assertThat(html)
+        .contains(
+            "name=\"gcaaterms.sitename\" content=\"DTC-TNC_FeedbackViewer-Visualiseurderetroaction\"");
     assertThat(html).contains("name=\"dcterms.accessRights\" content=\"2\"");
     assertThat(html).doesNotContain("name=\"dcterms.accessRights\" content=\"1\"");
     assertThat(html).contains("name=\"dcterms.title\" content=\"Feedback Viewer\"");
@@ -123,8 +125,10 @@ class AdobeAnalyticsTemplateTest {
     assertThat(html.indexOf(STAGING_SRC)).isLessThan(html.indexOf("wet-fr.js"));
     assertThat(html).contains("name=\"dcterms.title\" content=\"Visualiseur de rétroaction\"");
     assertThat(html).contains("name=\"dcterms.language\" content=\"fra\"");
-    assertThat(html).contains("name=\"dcterms.creator\" content=\"Service Canada\"");
-    assertThat(html).contains("name=\"gcaaterms.sitename\" content=\"ESDC-EDSC_FeedbackViewer\"");
+    assertThat(html).contains("name=\"dcterms.creator\" content=\"Transformation numérique Canada\"");
+    assertThat(html)
+        .contains(
+            "name=\"gcaaterms.sitename\" content=\"DTC-TNC_FeedbackViewer-Visualiseurderetroaction\"");
     assertThat(html).contains("Veuillez vous connecter");
     assertThat(html).contains("name=\"dcterms.accessRights\" content=\"2\"");
   }
