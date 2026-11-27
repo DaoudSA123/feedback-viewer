@@ -34,9 +34,9 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 class AdobeAnalyticsTemplateTest {
 
   private static final String STAGING_SRC =
-      "https://assets.adobedtm.com/be5dfd287373/994f2c60afa3/launch-5049cf5b7619-staging.min.js";
+      "https://assets.adobedtm.com/be5dfd287373/0127575cd23a/launch-913b1beddf7a-staging.min.js";
   private static final String PROD_SRC =
-      "https://assets.adobedtm.com/be5dfd287373/994f2c60afa3/launch-fd35fe39edac.min.js";
+      "https://assets.adobedtm.com/be5dfd287373/0127575cd23a/launch-f7c3e6060667.min.js";
 
   private SpringTemplateEngine engine;
   private StaticWebApplicationContext applicationContext;
@@ -89,16 +89,18 @@ class AdobeAnalyticsTemplateTest {
     assertThat(html).contains("src=\"" + STAGING_SRC + "\"");
     assertThat(html).doesNotContain(PROD_SRC);
     assertThat(html.indexOf(STAGING_SRC)).isLessThan(html.indexOf("wet-en.js"));
-    assertThat(html).contains("var adobeLoginStatus = \"2\";");
-    assertThat(html).doesNotContain("var adobeLoginStatus = \"1\";");
-    assertThat(html).contains("event: \"pageLoad\"");
-    assertThat(html).contains("language: \"eng\"");
-    assertThat(html).contains("creator: \"Service Canada\"");
-    assertThat(html).contains("siteName: \"ESDC-EDSC_FeedbackViewer\"");
-    assertThat(html).contains("window.adobeDataLayer = window.adobeDataLayer || [];");
+    assertThat(html).contains("name=\"dcterms.language\" content=\"eng\"");
+    assertThat(html).contains("name=\"dcterms.creator\" content=\"Service Canada\"");
+    assertThat(html).contains("name=\"gcaaterms.sitename\" content=\"ESDC-EDSC_FeedbackViewer\"");
+    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"2\"");
+    assertThat(html).doesNotContain("name=\"dcterms.accessRights\" content=\"1\"");
+    assertThat(html).contains("name=\"dcterms.title\" content=\"Feedback Viewer\"");
+    assertThat(html).contains("meta[name=\"dcterms.title\"]");
     assertThat(html).contains("if (window._satellite)");
+    assertThat(html).contains("_satellite.pageBottom()");
     assertThat(html.indexOf("pageBottom")).isLessThan(html.lastIndexOf("</body>"));
     assertThat(html).contains("Please sign in");
+    assertThat(html).doesNotContain("adobeDataLayer");
     assertThat(html).doesNotContain("data-gc-analytics");
   }
 
@@ -109,8 +111,8 @@ class AdobeAnalyticsTemplateTest {
             "analyst", "pw", AuthorityUtils.createAuthorityList("USER"));
     String html = render("login_en", STAGING_SRC, user, "en", Locale.ENGLISH);
 
-    assertThat(html).contains("var adobeLoginStatus = \"1\";");
-    assertThat(html).doesNotContain("var adobeLoginStatus = \"2\";");
+    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"1\"");
+    assertThat(html).doesNotContain("name=\"dcterms.accessRights\" content=\"2\"");
   }
 
   @Test
@@ -119,11 +121,12 @@ class AdobeAnalyticsTemplateTest {
 
     assertThat(html).contains("src=\"" + STAGING_SRC + "\"");
     assertThat(html.indexOf(STAGING_SRC)).isLessThan(html.indexOf("wet-fr.js"));
-    assertThat(html).contains("language: \"fra\"");
-    assertThat(html).contains("creator: \"Service Canada\"");
-    assertThat(html).contains("siteName: \"ESDC-EDSC_FeedbackViewer\"");
+    assertThat(html).contains("name=\"dcterms.title\" content=\"Visualiseur de rétroaction\"");
+    assertThat(html).contains("name=\"dcterms.language\" content=\"fra\"");
+    assertThat(html).contains("name=\"dcterms.creator\" content=\"Service Canada\"");
+    assertThat(html).contains("name=\"gcaaterms.sitename\" content=\"ESDC-EDSC_FeedbackViewer\"");
     assertThat(html).contains("Veuillez vous connecter");
-    assertThat(html).contains("var adobeLoginStatus = \"2\";");
+    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"2\"");
   }
 
   @Test
@@ -131,9 +134,9 @@ class AdobeAnalyticsTemplateTest {
     String english = render("wide_en", STAGING_SRC, anonymous(), "en", Locale.ENGLISH);
     String french = render("wide_fr", PROD_SRC, anonymous(), "fr", Locale.FRENCH);
 
-    assertThat(english).contains(STAGING_SRC).contains("language: \"eng\"");
-    assertThat(french).contains(PROD_SRC).contains("language: \"fra\"");
-    assertThat(french).doesNotContain("launch-5049cf5b7619-staging");
+    assertThat(english).contains(STAGING_SRC).contains("name=\"dcterms.language\" content=\"eng\"");
+    assertThat(french).contains(PROD_SRC).contains("name=\"dcterms.language\" content=\"fra\"");
+    assertThat(french).doesNotContain("launch-913b1beddf7a-staging");
   }
 
   @Test
@@ -141,7 +144,8 @@ class AdobeAnalyticsTemplateTest {
     String html = render("login_en", null, anonymous(), "en", Locale.ENGLISH);
 
     assertThat(html).doesNotContain("adobedtm");
-    assertThat(html).doesNotContain("adobeDataLayer");
+    assertThat(html).doesNotContain("dcterms.");
+    assertThat(html).doesNotContain("gcaaterms.sitename");
     assertThat(html).doesNotContain("pageBottom");
     assertThat(html).contains("Please sign in");
   }
@@ -151,10 +155,10 @@ class AdobeAnalyticsTemplateTest {
     String defaults = read("application.properties");
     String prod = read("application-prod.properties");
 
-    assertThat(defaults).contains("launch-5049cf5b7619-staging.min.js");
-    assertThat(defaults).doesNotContain("launch-fd35fe39edac.min.js");
-    assertThat(prod).contains("launch-fd35fe39edac.min.js");
-    assertThat(prod).doesNotContain("launch-5049cf5b7619-staging.min.js");
+    assertThat(defaults).contains("launch-913b1beddf7a-staging.min.js");
+    assertThat(defaults).doesNotContain("launch-f7c3e6060667.min.js");
+    assertThat(prod).contains("launch-f7c3e6060667.min.js");
+    assertThat(prod).doesNotContain("launch-913b1beddf7a-staging.min.js");
   }
 
   private String render(
