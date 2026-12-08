@@ -4,8 +4,9 @@ Full cleanup, used in the earlier tests:
   entities = drop_ordinary_phrases(extend_names(text, drop_noise(entities)))
 
 Production cleanup keeps a short never-redact list (pronouns, Government of
-Canada acronyms and form numbers), widens names, then leaves a phrase visible
-when every word is in the English or French dictionary:
+Canada acronyms, federal and provincial service names, and form numbers),
+widens names, then leaves a phrase visible when every word is in the English
+or French dictionary:
   entities = apply_gliner_prod_cleanup(text, entities)
 """
 
@@ -19,29 +20,29 @@ from .noise_filter import (
     FORM_NUMBER,
     GC_ACRONYMS,
     ID_LIKE,
+    SERVICES,
     WORD,
     _norm,
+    _service_hits,
+    _short_letter_span,
     drop_noise,
 )
 from .pronoun_filter import is_pronoun
 
 
-def apply_gliner_cleanup(
-    text: str, entities: list[dict], *, keep_occupation_surnames: bool = True
-) -> list[dict]:
+def apply_gliner_cleanup(text: str, entities: list[dict]) -> list[dict]:
     """Drop pronoun/role/noise spans, widen remaining names, then drop ordinary-word phrases.
 
-    keep_occupation_surnames keeps a bare "Driver" or "Parent" redacted, because
-    those words are also last names. Set it false to treat them as occupations.
+    Job words are left visible even when the same word is also a surname
+    ("Cook", "Farmer", "Crane").
     """
-    return drop_ordinary_phrases(
-        extend_names(text, drop_noise(entities, keep_occupation_surnames=keep_occupation_surnames))
-    )
+    return drop_ordinary_phrases(extend_names(text, drop_noise(entities)))
 
 
 def _protected_token(word: str) -> bool:
     return (
         word in GC_ACRONYMS
+        or word in SERVICES
         or is_pronoun(word)
         or word.isdigit()
         or bool(FORM_NUMBER.match(word))
@@ -50,10 +51,11 @@ def _protected_token(word: str) -> bool:
 
 
 def drop_short_never_redact(entities: list[dict], text_key: str = "text") -> list[dict]:
-    """Drop pronouns, form numbers, id-like tokens, and Government of Canada acronyms.
+    """Drop pronouns, form numbers, id-like tokens, service names, and Government of Canada acronyms.
 
-    Does not use the job, family, or nationality lists, and does not trim words
-    off the front of a name.
+    A multi-word service name ("Service Canada", "BC Services Card") is dropped
+    when every word belongs to that name. Does not use the job, family, or
+    nationality lists, and does not trim words off the front of a name.
     """
     out = []
     for entity in entities:
@@ -68,13 +70,15 @@ def drop_short_never_redact(entities: list[dict], text_key: str = "text") -> lis
             FORM_NUMBER.match(stripped)
             or ID_LIKE.fullmatch(stripped)
             or re.fullmatch(r"[\d\W]+", stripped)
-            or re.fullmatch(r"[^\W\d_]", stripped, re.U)
+            or _short_letter_span(stripped)
         ):
             continue
         words = list(WORD.finditer(span))
         if not words:
             continue
-        if all(_protected_token(_norm(word.group())) for word in words):
+        norms = [_norm(word.group()) for word in words]
+        service = _service_hits(norms)
+        if all(_protected_token(norms[i]) or service[i] for i in range(len(norms))):
             continue
         out.append(entity)
     return out

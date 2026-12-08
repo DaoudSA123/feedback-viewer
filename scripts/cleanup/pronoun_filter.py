@@ -15,12 +15,15 @@ PRONOUNS = {
     # English
     "i", "me", "my", "mine", "myself", "you", "your", "yours", "yourself", "he", "him", "his",
     "himself", "she", "her", "hers", "herself", "we", "us", "our", "ours", "ourselves",
-    "they", "them", "their", "theirs", "themselves",
+    "they", "them", "their", "theirs", "themselves", "yourselves", "one",
     # French (j, m, t, s, l cover elided forms like j'ai, m'a, t'as)
     "je", "j", "moi", "me", "m", "tu", "toi", "te", "t", "il", "elle", "lui",
     "nous", "vous", "ils", "elles", "eux", "on", "se", "s", "l",
     "mon", "mes", "ton", "tes", "notre", "nos", "votre", "vos", "leur", "leurs",
-    "mien", "mienne", "le mien", "la mienne", "moi-même", "toi-même", "lui-même", "elle-même",
+    "mien", "mienne", "miens", "miennes", "tien", "tienne", "tiens", "sien", "sienne", "siens",
+    "nôtre", "notre", "nôtres", "notres", "vôtre", "votre", "vôtres", "votres",
+    "le mien", "la mienne", "le tien", "la tienne", "le sien", "la sienne",
+    "moi-même", "toi-même", "lui-même", "elle-même", "ça", "cela", "ceci",
     "nous-mêmes", "vous-même", "vous-mêmes", "eux-mêmes", "elles-mêmes",
     # Typing shortcuts seen in feedback
     "it", "im",

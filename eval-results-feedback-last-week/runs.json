@@ -1,7 +1,7 @@
 {
   "pageTitle" : "Feedback last week — name redaction",
   "activeDatasetId" : "feedback-last-week",
-  "activeRunId" : "t0.8",
+  "activeRunId" : "gliner4j-updated",
   "datasets" : [ {
     "id" : "feedback-last-week",
     "label" : "Feedback — last week export",
@@ -44,6 +44,36 @@
       },
       "results" : {
         "gliner" : "2026-11-18_153219"
+      }
+    }, {
+      "id" : "gliner4j",
+      "results" : {
+        "gliner4j" : "2026-12-04_113727"
+      },
+      "label" : "GLiNER4j 0.5",
+      "notes" : "GLiNER4j ONNX (fastino/gliner2-privacy-filter-PII-multi, INT8), person label, threshold 0.5. No cleanup filters.",
+      "thresholds" : {
+        "gliner4j" : "0.5"
+      }
+    }, {
+      "id" : "gliner4j-cleanup",
+      "results" : {
+        "gliner4j-cleanup" : "2026-12-07_142625"
+      },
+      "label" : "GLiNER4j 0.5 + cleanup",
+      "notes" : "GLiNER4j ONNX (fastino/gliner2-privacy-filter-PII-multi, INT8), person label, threshold 0.5. Cleanup is scripts/cleanup drop_noise only: roles, pronouns, nationalities, Government of Canada acronyms, and spans of 1-3 letters. No ordinary-word dictionary and no typo lists.",
+      "thresholds" : {
+        "gliner4j-cleanup" : "0.5 + cleanup"
+      }
+    }, {
+      "id" : "gliner4j-updated",
+      "results" : {
+        "gliner4j-updated" : "2026-12-08_105544"
+      },
+      "label" : "GLiNER4j 0.5 + updated cleanup",
+      "notes" : "GLiNER4j ONNX (fastino/gliner2-privacy-filter-PII-multi, INT8), person label, threshold 0.5. Updated cleanup is scripts/cleanup drop_noise: roles, pronouns, nationalities, countries and cities, federal and provincial service names, company and product names, holidays, Government of Canada acronyms, and spans of 1-3 letters. Job words stay visible even when they are also surnames. The earlier GLiNER4j cleanup tab is unchanged. No ordinary-word dictionary and no typo lists.",
+      "thresholds" : {
+        "gliner4j-updated" : "0.5 + updated cleanup"
       }
     } ]
   } ]

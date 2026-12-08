@@ -6,7 +6,9 @@ the French list. "Florence Wilson" stays redacted. "Administrative assistant"
 is left visible because both words are ordinary words.
 
 Nationality words already listed in the cleanup (syrian, canadian, ...) count
-too. SCOWL stores many of those only as capitalized entries, mixed in with names.
+too, and so do place names (ottawa, kenya, toronto) and service brands
+(bcservices, interac). SCOWL stores many of
+those only as capitalized entries, mixed in with names.
 """
 import unicodedata
 from pathlib import Path
@@ -61,9 +63,9 @@ def _phrase_words(dictionary_only):
     if dictionary_only:
         return _DICT_WORDS
     if _WORDS is None:
-        from .noise_filter import NATIONALITIES
+        from .noise_filter import NATIONALITIES, PLACES, SERVICES
 
-        _WORDS = _with_nationalities(_DICT_WORDS, NATIONALITIES)
+        _WORDS = _with_nationalities(_DICT_WORDS, NATIONALITIES | PLACES | SERVICES)
     return _WORDS
 
 

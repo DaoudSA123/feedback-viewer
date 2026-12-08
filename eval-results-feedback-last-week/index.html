@@ -49,7 +49,10 @@
 <button type="button" class="tab" data-tab="feedback-last-week::t0.5" data-dataset="feedback-last-week" role="tab" aria-selected="false">GLiNER 0.5</button>
 <button type="button" class="tab" data-tab="feedback-last-week::t0.6" data-dataset="feedback-last-week" role="tab" aria-selected="false">GLiNER 0.6</button>
 <button type="button" class="tab" data-tab="feedback-last-week::t0.7" data-dataset="feedback-last-week" role="tab" aria-selected="false">GLiNER 0.7</button>
-<button type="button" class="tab active" data-tab="feedback-last-week::t0.8" data-dataset="feedback-last-week" role="tab" aria-selected="true">GLiNER 0.8</button>
+<button type="button" class="tab" data-tab="feedback-last-week::t0.8" data-dataset="feedback-last-week" role="tab" aria-selected="false">GLiNER 0.8</button>
+<button type="button" class="tab" data-tab="feedback-last-week::gliner4j" data-dataset="feedback-last-week" role="tab" aria-selected="false">GLiNER4j 0.5</button>
+<button type="button" class="tab" data-tab="feedback-last-week::gliner4j-cleanup" data-dataset="feedback-last-week" role="tab" aria-selected="false">GLiNER4j 0.5 + cleanup</button>
+<button type="button" class="tab active" data-tab="feedback-last-week::gliner4j-updated" data-dataset="feedback-last-week" role="tab" aria-selected="true">GLiNER4j 0.5 + updated cleanup</button>
 </div>
 <section class="panel" data-panel="feedback-last-week::t0.5" data-dataset="feedback-last-week" role="tabpanel">
 <p class="note">GLiNER threshold 0.5 with cleanup filters.</p>
@@ -114,7 +117,7 @@
   </tbody>
 </table>
 </section>
-<section class="panel active" data-panel="feedback-last-week::t0.8" data-dataset="feedback-last-week" role="tabpanel">
+<section class="panel" data-panel="feedback-last-week::t0.8" data-dataset="feedback-last-week" role="tabpanel">
 <p class="note">GLiNER threshold 0.8 with cleanup filters.</p>
 <ul class="thresholds">
 <li><strong>gliner</strong>: threshold 0.8 + cleanup</li>
@@ -132,6 +135,69 @@
           </thead>
           <tbody>
 <tr><td>gliner</td><td>0.8 + cleanup</td><td>415</td><td>85</td><td>509</td><td class="report-links"><a href="gliner/2026-11-18_153219/report.html">Open report</a><a href="compare.html?a=gliner/2026-11-18_153219/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="feedback-last-week::gliner4j" data-dataset="feedback-last-week" role="tabpanel">
+<p class="note">GLiNER4j ONNX (fastino/gliner2-privacy-filter-PII-multi, INT8), person label, threshold 0.5. No cleanup filters.</p>
+<ul class="thresholds">
+<li><strong>gliner4j</strong>: threshold 0.5</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>EN redactions made</th>
+              <th>FR redactions made</th>
+              <th>Total redactions made</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner4j</td><td>0.5</td><td>5463</td><td>686</td><td>6162</td><td class="report-links"><a href="gliner4j/2026-12-04_113727/report.html">Open report</a><a href="compare.html?a=gliner4j/2026-12-04_113727/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel" data-panel="feedback-last-week::gliner4j-cleanup" data-dataset="feedback-last-week" role="tabpanel">
+<p class="note">GLiNER4j ONNX (fastino/gliner2-privacy-filter-PII-multi, INT8), person label, threshold 0.5. Cleanup is scripts/cleanup drop_noise only: roles, pronouns, nationalities, Government of Canada acronyms, and spans of 1-3 letters. No ordinary-word dictionary and no typo lists.</p>
+<ul class="thresholds">
+<li><strong>gliner4j-cleanup</strong>: threshold 0.5 + cleanup</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>EN redactions made</th>
+              <th>FR redactions made</th>
+              <th>Total redactions made</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner4j-cleanup</td><td>0.5 + cleanup</td><td>1851</td><td>241</td><td>2101</td><td class="report-links"><a href="gliner4j-cleanup/2026-12-07_142625/report.html">Open report</a><a href="compare.html?a=gliner4j-cleanup/2026-12-07_142625/report.html">Compare</a></td></tr>
+  </tbody>
+</table>
+</section>
+<section class="panel active" data-panel="feedback-last-week::gliner4j-updated" data-dataset="feedback-last-week" role="tabpanel">
+<p class="note">GLiNER4j ONNX (fastino/gliner2-privacy-filter-PII-multi, INT8), person label, threshold 0.5. Updated cleanup is scripts/cleanup drop_noise: roles, pronouns, nationalities, countries and cities, federal and provincial service names, company and product names, holidays, Government of Canada acronyms, and spans of 1-3 letters. Job words stay visible even when they are also surnames. The earlier GLiNER4j cleanup tab is unchanged. No ordinary-word dictionary and no typo lists.</p>
+<ul class="thresholds">
+<li><strong>gliner4j-updated</strong>: threshold 0.5 + updated cleanup</li>
+</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Threshold</th>
+      <th>EN redactions made</th>
+              <th>FR redactions made</th>
+              <th>Total redactions made</th>
+              <th>Detailed report</th>
+            </tr>
+          </thead>
+          <tbody>
+<tr><td>gliner4j-updated</td><td>0.5 + updated cleanup</td><td>1539</td><td>208</td><td>1756</td><td class="report-links"><a href="gliner4j-updated/2026-12-08_105544/report.html">Open report</a><a href="compare.html?a=gliner4j-updated/2026-12-08_105544/report.html">Compare</a></td></tr>
   </tbody>
 </table>
 </section>

@@ -4,6 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.gravitee.lab.gliner4j.GLiNER4jNER;
+import io.gravitee.lab.gliner4j.schema.EntityDefinition;
+import io.gravitee.lab.gliner4j.schema.EntitySpan;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -41,11 +44,27 @@ public class NameRedactionBaselineEval {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss");
+
   /** Word-boundary matcher for curated common EN/FR given names (report filter). */
   private static final Pattern COMMON_GIVEN_NAME_PATTERN = loadCommonGivenNamePattern();
 
   /** Drop OpenNLP person spans whose confidence is below this cutoff. */
   private static double openNlpConfidenceThreshold = 0.0;
+
+  /** Drop GLiNER4j person spans whose confidence is below this cutoff. */
+  private static double gliner4jConfidenceThreshold = 0.5;
+
+  /** ONNX bundle directory. Null uses the cached multilingual PII model. */
+  private static Path gliner4jModelDir = null;
+
+  /** ONNX variant folder inside the bundle: onnx, onnx_fp16, or onnx_quantized. */
+  private static String gliner4jVariant = "onnx_quantized";
+
+  /** When set, write raw spans as jsonl before scoring. */
+  private static Path dumpPredictionsPath = null;
+
+  /** Write the predictions file and skip the report. */
+  private static boolean dumpOnly = false;
 
   private static Path resultsDir(Path root, String raw) {
     Path path = Path.of(raw);
@@ -83,8 +102,21 @@ public class NameRedactionBaselineEval {
       } else if (arg.startsWith("--opennlp-threshold=")) {
         openNlpConfidenceThreshold =
             Double.parseDouble(arg.substring("--opennlp-threshold=".length()));
+      } else if (arg.startsWith("--gliner4j-threshold=")) {
+        gliner4jConfidenceThreshold =
+            Double.parseDouble(arg.substring("--gliner4j-threshold=".length()));
+      } else if (arg.startsWith("--gliner4j-model=")) {
+        gliner4jModelDir =
+            Path.of(arg.substring("--gliner4j-model=".length())).toAbsolutePath().normalize();
+      } else if (arg.startsWith("--gliner4j-variant=")) {
+        gliner4jVariant = arg.substring("--gliner4j-variant=".length());
       } else if ("--unlabeled".equals(arg)) {
         unlabeledMode = true;
+      } else if (arg.startsWith("--dump-predictions=")) {
+        dumpPredictionsPath =
+            Path.of(arg.substring("--dump-predictions=".length())).toAbsolutePath().normalize();
+      } else if ("--dump-only".equals(arg)) {
+        dumpOnly = true;
       } else if (arg.startsWith("--")) {
         throw new IllegalArgumentException("Unknown option: " + arg);
       } else {
@@ -99,11 +131,12 @@ public class NameRedactionBaselineEval {
             : root.resolve("eval-data/predictions").resolve(modelId + ".jsonl");
     String timestamp = LocalDateTime.now().format(TS);
     Path outDir = evalResultsDir.resolve(modelId).resolve(timestamp);
-    Files.createDirectories(outDir);
 
     System.out.println("Project root: " + root);
     System.out.println("Reading labels from: " + dataFile);
-    System.out.println("Writing results to: " + outDir);
+    if (!dumpOnly) {
+      System.out.println("Writing results to: " + outDir);
+    }
     if (unlabeledMode) {
       System.out.println("Mode: unlabeled (no gold-name F1; prediction/redaction reports only)");
     }
@@ -127,12 +160,33 @@ public class NameRedactionBaselineEval {
       guessSource =
           "Apache OpenNLP (en-token.bin + en-ner-person.bin), threshold="
               + openNlpConfidenceThreshold;
+    } else if ("gliner4j".equals(modelId)) {
+      System.out.println("Guess source: built-in GLiNER4j");
+      System.out.println("GLiNER4j confidence threshold: " + gliner4jConfidenceThreshold);
+      predictions = runGliner4jPredictions(comments);
+      guessSource =
+          "GLiNER4j "
+              + gliner4jModelDir().getFileName()
+              + " ("
+              + gliner4jVariant
+              + "), person, threshold="
+              + gliner4jConfidenceThreshold;
     } else {
       System.out.println("Guess source: " + predictionsFile);
       predictions = loadPredictions(predictionsFile, comments);
       guessSource = "External predictions file: " + predictionsFile.getFileName();
     }
     System.out.println();
+
+    if (dumpPredictionsPath != null) {
+      writePredictionJsonl(dumpPredictionsPath, predictions);
+      System.out.println("Wrote predictions: " + dumpPredictionsPath);
+      if (dumpOnly) {
+        return;
+      }
+    }
+
+    Files.createDirectories(outDir);
 
     List<CommentResult> results = new ArrayList<>();
     int failures = 0;
@@ -400,6 +454,131 @@ public class NameRedactionBaselineEval {
       }
     }
     return predictions;
+  }
+
+  private static Path gliner4jModelDir() {
+    if (gliner4jModelDir != null) {
+      return gliner4jModelDir;
+    }
+    return Path.of(
+        System.getProperty("user.home"), ".cache", "gliner4j", "gliner2-privacy-filter-PII-multi");
+  }
+
+  /**
+   * Person-name guesses from the Java GLiNER runtime. Uses the cached ONNX export of
+   * fastino/gliner2-privacy-filter-PII-multi and the same comment list as the other models.
+   */
+  private static Map<String, Prediction> runGliner4jPredictions(List<Comment> comments) {
+    Path modelDir = gliner4jModelDir();
+    if (!Files.isRegularFile(modelDir.resolve(gliner4jVariant).resolve("ner_full.onnx"))) {
+      throw new IllegalStateException(
+          "GLiNER4j model bundle not found at "
+              + modelDir
+              + " (variant "
+              + gliner4jVariant
+              + "). Download gravitee-io/gliner4j-gliner2-privacy-filter-PII-multi there,"
+              + " or pass --gliner4j-model=...");
+    }
+    List<EntityDefinition> entities = List.of(new EntityDefinition("person", "A person's name"));
+    Map<String, Prediction> predictions = new LinkedHashMap<>();
+    int batchSize = 8;
+    long started = System.nanoTime();
+    try (GLiNER4jNER ner = GLiNER4jNER.load(modelDir, entities, gliner4jVariant)) {
+      for (int i = 0; i < comments.size(); i += batchSize) {
+        int end = Math.min(i + batchSize, comments.size());
+        List<Comment> batch = comments.subList(i, end);
+        List<Map<String, List<EntitySpan>>> extracted = null;
+        try {
+          List<String> texts = new ArrayList<>(batch.size());
+          for (Comment comment : batch) {
+            texts.add(comment.text == null ? "" : comment.text);
+          }
+          extracted = ner.extractBatch(texts, (float) gliner4jConfidenceThreshold);
+        } catch (RuntimeException batchFailure) {
+          for (Comment comment : batch) {
+            predictions.put(comment.id, predictOne(ner, comment));
+          }
+        }
+        if (extracted != null) {
+          for (int j = 0; j < batch.size(); j++) {
+            Comment comment = batch.get(j);
+            predictions.put(
+                comment.id,
+                new Prediction(comment.id, toCharSpans(comment.text, extracted.get(j)), null));
+          }
+        }
+        int done = end;
+        if (done == comments.size() || done % 200 < batchSize) {
+          double seconds = (System.nanoTime() - started) / 1_000_000_000.0;
+          System.out.printf(
+              "  GLiNER4j progress: %d/%d (%.1f comments/s)%n",
+              done, comments.size(), done / seconds);
+        }
+      }
+    } catch (Exception e) {
+      throw new IllegalStateException("GLiNER4j failed to load or run: " + e.getMessage(), e);
+    }
+    return predictions;
+  }
+
+  private static void writePredictionJsonl(Path path, Map<String, Prediction> predictions)
+      throws IOException {
+    if (path.getParent() != null) {
+      Files.createDirectories(path.getParent());
+    }
+    StringBuilder sb = new StringBuilder();
+    for (Prediction prediction : predictions.values()) {
+      ObjectNode row = MAPPER.createObjectNode();
+      row.put("id", prediction.id);
+      var spans = row.putArray("spans");
+      for (CharSpan span : prediction.spans) {
+        ObjectNode node = spans.addObject();
+        node.put("start", span.start());
+        node.put("end", span.end());
+        node.put("text", span.text());
+      }
+      if (prediction.error != null) {
+        row.put("error", prediction.error);
+      } else {
+        row.putNull("error");
+      }
+      sb.append(MAPPER.writeValueAsString(row)).append('\n');
+    }
+    Files.writeString(path, sb.toString(), StandardCharsets.UTF_8);
+  }
+
+  private static Prediction predictOne(GLiNER4jNER ner, Comment comment) {
+    try {
+      Map<String, List<EntitySpan>> found =
+          ner.extract(
+              comment.text == null ? "" : comment.text, (float) gliner4jConfidenceThreshold);
+      return new Prediction(comment.id, toCharSpans(comment.text, found), null);
+    } catch (RuntimeException e) {
+      return new Prediction(
+          comment.id, List.of(), e.getClass().getSimpleName() + ": " + e.getMessage());
+    }
+  }
+
+  private static List<CharSpan> toCharSpans(String text, Map<String, List<EntitySpan>> byType) {
+    List<CharSpan> spans = new ArrayList<>();
+    if (byType == null || text == null) {
+      return spans;
+    }
+    for (List<EntitySpan> group : byType.values()) {
+      if (group == null) {
+        continue;
+      }
+      for (EntitySpan span : group) {
+        int start = span.start();
+        int end = span.end();
+        if (start < 0 || end < start || end > text.length()) {
+          continue;
+        }
+        spans.add(new CharSpan(start, end, text.substring(start, end)));
+      }
+    }
+    spans.sort(Comparator.comparingInt(CharSpan::start));
+    return spans;
   }
 
   private static Map<String, Prediction> loadPredictions(
@@ -1828,9 +2007,10 @@ public class NameRedactionBaselineEval {
       if (names.isEmpty()) {
         throw new IllegalStateException("common-given-names.txt is empty");
       }
-      String alternation =
-          names.stream().map(Pattern::quote).collect(Collectors.joining("|"));
-      return Pattern.compile("(?<!\\p{L})(?:" + alternation + ")(?!\\p{L})", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+      String alternation = names.stream().map(Pattern::quote).collect(Collectors.joining("|"));
+      return Pattern.compile(
+          "(?<!\\p{L})(?:" + alternation + ")(?!\\p{L})",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     } catch (IOException e) {
       throw new IllegalStateException("Failed to load common-given-names.txt", e);
     }
