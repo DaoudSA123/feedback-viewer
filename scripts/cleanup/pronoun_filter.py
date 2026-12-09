@@ -19,23 +19,23 @@ PRONOUNS = {
     # French (j, m, t, s, l cover elided forms like j'ai, m'a, t'as)
     "je", "j", "moi", "me", "m", "tu", "toi", "te", "t", "il", "elle", "lui",
     "nous", "vous", "ils", "elles", "eux", "on", "se", "s", "l",
-    "mon", "mes", "ton", "tes", "notre", "nos", "votre", "vos", "leur", "leurs",
+    "mon", "mes", "ton", "tes", "nos", "vos", "leur", "leurs",
     "mien", "mienne", "miens", "miennes", "tien", "tienne", "tiens", "sien", "sienne", "siens",
-    "nôtre", "notre", "nôtres", "notres", "vôtre", "votre", "vôtres", "votres",
+    "nôtre", "nôtres", "vôtre", "vôtres",
     "le mien", "la mienne", "le tien", "la tienne", "le sien", "la sienne",
     "moi-même", "toi-même", "lui-même", "elle-même", "ça", "cela", "ceci",
     "nous-mêmes", "vous-même", "vous-mêmes", "eux-mêmes", "elles-mêmes",
     # Typing shortcuts seen in feedback
     "it", "im",
     # Other languages common in Canada (I / me / we / you / he / she)
-    "yo", "tú", "usted", "él", "nosotros", "nosotras", "ustedes",            # Spanish
-    "eu", "você", "nós",                                                       # Portuguese
+    "yo", "usted", "él", "nosotros", "nosotras", "ustedes",                 # Spanish
+    "eu", "você",                                                              # Portuguese
     "ich", "wir", "uns", "dich",                                              # German
     "noi",                                                                     # Italian
     "kami", "tayo", "ikaw", "siya", "sila",                                    # Tagalog
     "saya", "aku",                                                             # Indonesian / Malay
-    "tôi", "chúng tôi", "bạn", "chị",                                         # Vietnamese
-    "انا", "أنا", "نحن", "انت", "أنت", "هو", "هي",                              # Arabic
+    "chúng tôi", "bạn", "chị",                                                # Vietnamese
+    "أنا", "نحن", "أنت", "هو", "هي",                              # Arabic
     "من", "ما", "تو", "او",                                                    # Persian
     "میں", "ہم", "آپ",                                                         # Urdu
     "मैं", "हम", "आप",                                                          # Hindi
