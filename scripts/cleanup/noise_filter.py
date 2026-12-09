@@ -1,27 +1,30 @@
 """Second clean-up filter for GLiNER person predictions (English and French, built for parity).
 
-GLiNER finds *people*, not only *names*, so it flags "my son" / "mon fils", "the agent" /
-"l'agent", nationalities and program acronyms. This filter:
-  - drops a flag that is only role or family words ("my kid", "ma fille", "le défunt"),
-  - removes a cleanup word wherever it sits, and keeps every other word redacted
-    ("my son Jacob" -> "Jacob", "John teacher Smith" -> "John" and "Smith"),
-  - drops a span only when every word is a cleanup word:
-      "truck driver", "permanent resident", "chauffeur de camion", "agent de l'ARC"
-    A cleanup word inside a longer span stays visible, and the other words stay redacted
-    ("Uber Driver" is dropped, "Amazon Sarah" keeps "Sarah", "Jean chauffeur" keeps "Jean").
-    A job word is left visible even when it is also a surname ("Cook", "Farmer", "Crane").
+GLiNER finds *people*, not only *names*, so it flags family words, nationalities,
+and program acronyms. Ordinary English and French dictionary words are not repeated
+in the lists below. This filter:
+  - drops a flag that is only listed cleanup words ("ex-husband", "denturist"),
+  - removes a listed word wherever it sits, and keeps every other word redacted
+    ("ex-husband Jacob" -> "Jacob", "realtor Sarah" -> "Sarah"),
+  - drops a span only when every word is a listed cleanup word.
+    A listed word inside a longer span stays visible, and the other words stay redacted
+    ("Airbnb Sarah" keeps "Sarah").
+    A one-word span that is only a dictionary job word ("Cook", "Farmer", "Crane") is left
+    visible by the dictionary check. Those words are not repeated in the lists below.
   - drops nationalities ("Canadian" / "Canadienne", "Nigerian" / "Nigérian"),
   - drops place names ("Ottawa", "Kenya", "Toronto", "Canada"), including a
     multi-word place ("Nova Scotia", "Prince Edward Island"),
-  - never redacts Government of Canada program, account and form acronyms
-    (EI/AE, CPP/RPC, SIN/NAS, TFSA/CELI, IMM 5707...), including when GLiNER joins them to a
-    role word ("CRA agent", "mon NAS") or a name ("CRA agent Sarah" -> only "Sarah" is redacted).
+  - never redacts Government of Canada program, account and form acronyms that are
+    not already dictionary words (EI/AE, CPP/RPC, NAS, TFSA/CELI, IMM 5707...),
+    including when GLiNER joins them to a name ("CRA Sarah" -> only "Sarah" is redacted).
   - never redacts federal and provincial service names ("Service Canada", "BCServices",
     "BC Services Card", "Alberta.ca Account", "Interac"), including a name glued on
     ("BCServices Sarah" -> only "Sarah" is redacted).
-  - never redacts company and product names ("Amazon", "Airbnb", "Uber", "Tim Hortons"),
-    including a name glued on ("Amazon Sarah" -> only "Sarah" is redacted).
-    A bare word that is also a common surname ("Bell", "Rogers", "Ford") stays redacted.
+  - never redacts company and product names that are not already dictionary words
+    ("Airbnb", "Uber", "Tim Hortons"), including a name glued on
+    ("Airbnb Sarah" -> only "Sarah" is redacted).
+    Dictionary brands ("Amazon", "Apple", "Google") stay in the dictionary files.
+    A bare surname that is also a dictionary word ("Bell", "Rogers", "Ford") is not listed here.
   - never redacts holidays ("Remembrance Day", "Christmas", "Jour du Souvenir",
     "Action de grâce"), including a name glued on ("Remembrance Day Sarah" -> only
     "Sarah" is redacted). A bare word that is also a given name ("Noël") stays
@@ -40,9 +43,11 @@ one-letter typos: "Géorgie" is one edit from "George".
 A real dictionary word is not treated as a typo.
 
 To cover a new word, add it in lowercase, in BOTH languages where it applies.
+If it is already a line in the English or French dictionary, leave it there.
 Accents are folded at match time, so add one spelling (crédit covers credit):
-  ROLE_WORDS        role and family words (son / fils). Job words that are also surnames
-                    (cook / farmer / crane) belong here and are always dropped.
+  ROLE_WORDS        role and family words that are not already dictionary words.
+                    Surname-shaped job words that are dictionary words (cook / farmer / crane)
+                    stay in the dictionary and are not listed here.
   DESCRIBING_WORDS  words that describe a role (truck / camion, permanent / permanent)
   NATIONALITIES     nationality words (lebanese / libanais, libanaise)
   PLACES            countries and cities (kenya / ottawa / toronto), plus PLACE_PHRASES
@@ -62,619 +67,245 @@ except ImportError:  # running as a loose script next to pronoun_filter.py
     from pronoun_filter import is_pronoun
 
 DETERMINERS = set("""
-my our his her their your the a an any another this that these those new late ex of for without
-mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs le la les l un une ce cet cette ces
-nouveau nouvelle nouvel feu de du des d sans pour autre autres
-tout toute tous toutes
-old year years yr ans année années vieux vieil vieille vieilles
+yr
 """.split())
 
 ROLE_WORDS = set("""
-person persons people someone human being man men woman women lady ladies stranger strangers
-human humans being beings individual
-personne personnes quelqu'un humain homme femme dame monsieur madame inconnu inconnue individu
+ex-husband ex-husbands ex-wife ex-wives
+mari
+conjoint-de-fait
 
-husband wife spouse spouses partner boyfriend boyfriends girlfriend girlfriends
-ex-husband ex-husbands ex-wife ex-wives fiancé fiancés fiancée fiancées
-mari épouse époux conjoint conjoints conjointe conjointes partenaire partenaires
-chum chums blonde blondes copain copains copine copines conjoint-de-fait
-
-son sons daughter daughters child children kid kids baby babies grandson grandsons
-granddaughter granddaughters grandchild grandchildren
-fils fille enfant enfants bébé bébés petit-fils petits-fils petite-fille petites-filles petits-enfants
-
-mother mothers father fathers mom moms mommy mommies mum mums dad dads daddy daddies
-parent parents grandparent grandparents grandmother grandmothers grandfather grandfathers
-grandma grandmas grandpa grandpas
 great-grandparent great-grandfather great-grandfathers great-grandmother great-grandmothers
-stepmother stepmothers stepfather stepfathers stepson stepsons stepdaughter stepdaughters
-stepbrother stepbrothers stepsister stepsisters
-mère mères père pères maman mamans papa papas parent parents
-grand-parent grands-parents grand-mère grands-mères grand-père grands-pères
-arrière-grand-père arrière-grands-pères arrière-grand-mère arrière-grands-mères
-belle-mère belles-mères beau-père beaux-pères belle-fille belles-filles beau-fils beaux-fils
+grand-parent
+beaux-pères
 
-brother brothers sister sisters sibling siblings cousin cousins uncle uncles aunt aunts
-nephew nephews mother-in-law mothers-in-law father-in-law fathers-in-law
+mother-in-law mothers-in-law father-in-law fathers-in-law
 son-in-law sons-in-law daughter-in-law daughters-in-law brother-in-law brothers-in-law
 sister-in-law sisters-in-law in-laws
-frère frères sœur soeur sœurs soeurs cousin cousine cousins cousines
-oncle oncles tante tantes neveu neveux nièce nièces
-beau-frère beaux-frères belle-sœur belles-sœurs belle-soeur belles-soeurs
+sœur sœurs
+belle-sœur belles-sœurs
 
-friend friends neighbour neighbours neighbor neighbors roommate roommates
-family families relative relatives widow widows widower widowers orphan orphans
-ami amie amis amies voisin voisine voisins voisines colocataire colocataires
-famille familles proche proches veuve veuves veuf veufs orphelin
+agentes
+employeuse superviseure
 
-agent agents agente agentes representative representatives rep officer officers official officials
-caseworker employer staff clerk advisor adviser manager supervisor boss director
-représentant représentante représentants conseiller conseillère fonctionnaire employé employée employés
-employeur employeuse préposé préposée commis gestionnaire superviseur superviseure patron patronne patrons patronnes directeur directrice
+usagère
+personne-à-charge
 
-applicant applicants client clients customer user users member members citizen citizens
-immigrant immigrants foreigner foreigners refugee visitor visitors senior seniors youth minor dependent
-demandeur demandeuse demandeurs client cliente clients usager usagère utilisateur utilisatrice membre membres
-citoyen citoyenne citoyens résident résidente résidents immigrant immigrante immigrants étranger étrangère
-étrangers réfugié réfugiée visiteur visiteuse aîné aînée aînés jeune jeunes mineur mineure personne-à-charge
+liquidatrice
+répondante
 
-deceased executor trustee estate beneficiary guardian guarantor sponsor landlord tenant owner homeowner
-défunt défunte liquidateur liquidatrice exécuteur exécutrice succession bénéficiaire tuteur tutrice garant
-garants garante répondant répondante propriétaire locataire
+realtor
+denturist
+fournisseuse
+ingénieure
+camionneuse
+denturologiste
 
-doctor nurse dentist lawyer attorney attorneys counsellor counselor solicitor barrister accountant notary teacher student engineer technician driver worker workers
-procureur procuratrice mandataire
-caregiver consultant designer realtor operator assistant welder plumber cook cooks farmer farmers retiree musician
-producer volunteer psychologist practitioner patient denturist writer midwife supplier
-nurses drivers teachers students workers authors author taxpayer taxpayers contribuable contribuables
-auteur auteure auteurs fournisseur fournisseuse infirmières étudiants enseignants
-médecin docteur infirmier infirmière dentiste avocat avocate comptable notaire enseignant enseignante
-professeur professeure étudiant étudiante ingénieur ingénieure technicien technicienne chauffeur chauffeuse
-camionneur camionneuse travailleur travailleuse aide-soignant aide-soignante soignant soignante consultant
-consultante designer courtier courtière opérateur opératrice assistant assistante soudeur plombier cuisinier
-cuisinière agriculteur agricultrice retraité retraitée musicien musicienne producteur bénévole psychologue
-patient patiente denturologiste écrivain écrivaine scénariste facteur prestataire sage-femme
+cheffe
+appellee
+podologo abogada esposa
+mr mrs dr lt
+lastname firstname
+wifes coffreur
+great-grandparents
+anfant emloyer
+pasteur pasteure pasteures
+admin admins
+physiothérapeute dietician
+parajuriste
+entrepreneure
+public-servant
+aesthetician
+recruteuse mamie
+coordonnatrice
+intimée appelante
+non-résident non-résidente
+menuisière monteur-ajusteur
+répartitrice commis-comptable
+aidante investisseuse
+plombière
+petit-enfant
+arrière-grand-parent
+locateur locatrice
+letter-carrier
+développeuse
+docteure
+formworker forklift-operator
+nom-de-famille
+maris
 
-couple contact applicant sergeant sergent champion championne champions championnes ombudsman protecteur receiver receveur séquestre
-crane case
-chien chat dog cat
+realtors
+denturists
+ombudsmans
+dieticians public-servants
+aestheticians
+letter-carriers formworkers forklift-operators drs cheffes podologos abogadas
+employeuses
+superviseures
+procuratrices auteures
+docteures
+professeures ingénieures techniciennes
+chauffeuses camionneuses
+aide-soignants aide-soignantes
+consultantes
+soudeuses
+denturologistes
+soldates
+cliniciennes optométristes salariées
+coffreurs
+programmeuses développeurs développeuses pharmaciennes
+physiothérapeutes nutritionnistes parajuristes
+inspectrices vérificatrices entrepreneures
+sénatrices
+esthéticiens
+recruteuses coordonnateurs coordonnatrices conférencières
+urologues podologues praticiennes
+administratrices menuisières
+monteurs-ajusteurs chiropraticiens chiropraticiennes diététistes
+répartiteurs répartitrices commis-comptables aidants aidantes
+investisseuses caristes
+coursières officières intervenantes gérantes
+conceptrices mairesses revendeuses
+députées
 
-buddy hubby guy guys gars soldier soldiers soldat soldate soldats chef chefs cheffe physician physicians aide aides
-major majors general generals lead leads
-recruiter recipient survivor survivors grandma grandpa sir madam gentleman gentlemen
-girl girls female male personnel bookkeeper seafarer painter painters professor professors
-coordinator coordinators dealer dealers handler handlers lecturer lecturers coach coaches
-crew migrant migrants holder holders national nationals retirees plaintiff appellee
-appellant defendant proprietor urologist podologo abogada esposa
-conducteur conductrice clinicien clinicienne optométriste
-salarié salariée travailleurs travailleur travailleur
-décédée décédé responsable représenter
-giver taker doc docs mr mrs ms dr lt head pro se said
-name names lastname firstname
-tenants experts expert individuals administrators administrator assistants
-partners husbands wifes wives homosexuels homosexuel coffreur charpentier
-candidate candidates dealer dealers nonresident
-great-grandparents great-grandfather grandparents
-anfant enfant enfants employer employers emloyer
-pastor pastors pasteur pasteure pasteurs pasteures minister ministers ministre ministres
-priest priests prêtre pretres rabbi rabbis imam imams chaplain chaplains aumônier
-admin admins administrative
-receptionist receptionists réceptionniste cashier cashiers caissier caissière
-waiter waitress serveur serveuse bartender barman barmaid
-janitor janitors concierge concierges cleaner cleaners housekeeper housekeepers
-mechanic mechanics mécanicien mécanicienne electrician electricians électricien
-carpenter carpenters millwright millwrights machinist machinists
-firefighter firefighters pompier pompiers paramedic paramedics ambulancier ambulancière
-interpreter interpreters interprète translator translators traducteur traductrice
-journalist journalists journaliste researcher researchers chercheur chercheuse
-scientist scientists scientifique analyst analysts analyste
-programmer programmers programmeur programmeuse developer developers développeur
-pharmacist pharmacists pharmacien pharmacienne veterinarian veterinarians vétérinaire
-chiropractor physiotherapist physiothérapeute dietitian dietician nutritionniste hygienist hygiéniste
-paralegal parajuriste judge judges juge juges intern interns stagiaire stagiaires
-apprentice apprentices apprenti apprentie secretary secretaries secrétaire
-inspector inspectors inspecteur inspectrice auditor auditors vérificateur
-contractor contractors entrepreneur entrepreneure freelancer freelancers pigiste
-nanny nannies gardienne babysitter éducateur éducatrice
-librarian librarians bibliothécaire economist economists économiste
-politician politicians politicien politicienne senator senators sénateur
-mayor mayors maire maires councillor councilor conseiller
-public-servant fonctionnaire
-courier couriers messager messagère taxi taxis trucker truckers dispatcher dispatchers
-sailor sailors marin marins fisher fishers pêcheur butcher boucher boucherie
-baker bakers boulanger boulangère landscaper gardener jardinier jardinière
-hairstylist coiffeur coiffeuse aesthetician esthéticienne
-barber barbers barbier
-recruteur recruteuse survivant survivante mamie papi
-peintre peintres coordonnateur coordonnatrice conférencier conférencière
-entraîneur entraîneuse migrant migrante titulaire titulaires
-ressortissant ressortissante ressortissants retraités retraitées
-plaignant plaignante intimé intimée appelant appelante défendeur défenderesse
-urologue podologue praticien praticienne expert experte
-administrateur administratrice candidat candidate candidats
-non-résident non-résidente rabbin rabbins
-nettoyeur nettoyeuse gouvernante menuisier menuisière machiniste monteur-ajusteur
-chiropraticien chiropraticienne diététiste
-répartiteur répartitrice paysagiste commis-comptable
-aidant aidante pilote investisseur investisseuse manutentionnaire
-équipage lieutenant productrice soudeuse plombière coursier coursière cariste
-gens humaine filles orpheline orphelins orphelines gamin gamine gamins gamines
-ex-mari ex-maris ex-épouse ex-épouses ex-femme ex-femmes petit-enfant fratrie fratries
-gendre gendres bru brus arrière-grand-parent arrière-grands-parents
-officier officière intervenant intervenante gérant gérante concepteur conceptrice
-parrain parrains marraine marraines godfather godfathers godmother godmothers
-fiduciaire locateur locatrice député députée députés
-clinician clinicians optometrist optometrists podiatrist podiatrists pilot pilots
-prosecutor prosecutors provider providers screenwriter mailman postman letter-carrier
-broker brokers joiner joiners hairdresser hairdressers educator educators
-fisherman fishermen pêcheuse bouchère esthéticien électricienne développeuse vérificatrice
-sénatrice mairesse aumônière nounou protectrice receveuse docteure volontaire
-chienne chatte mec mecs pote revendeur revendeuse concessionnaire
-homosexual homosexuals homosexuelle homosexuelles formworker forklift-operator
-donneur donneuse preneur preneuse ledit ladite lesdits lesdites represent representing
-miss mme mlle mademoiselle messieurs nom noms prénom prénoms nom-de-famille
-locataires individus maris épouses administratif ménage midwives sages-femmes
-
-reps caseworkers clerks advisors advisers managers supervisors bosses directors
-doctors dentists lawyers counsellors counselors solicitors barristers accountants notaries
-engineers technicians caregivers consultants designers realtors operators welders plumbers
-musicians producers volunteers psychologists practitioners denturists writers suppliers
-sergeants ombudsmen ombudsmans receivers recruiters bookkeepers seafarers proprietors urologists
-waiters waitresses bartenders barmen barmans barmaids chiropractors physiotherapists
-dietitians dieticians hygienists paralegals babysitters councillors councilors public-servants
-butchers landscapers gardeners hairstylists aestheticians screenwriters mailmen postmen
-letter-carriers formworkers forklift-operators crews heads pros drs cheffes podologos abogadas
-représentantes conseillers conseillères fonctionnaires employées employeurs employeuses
-préposés préposées gestionnaires superviseurs superviseures directeurs directrices
-procureurs procuratrices mandataires auteures fournisseurs fournisseuses
-médecins docteurs docteures infirmiers dentistes avocats avocates comptables notaires
-enseignantes professeurs professeures étudiantes ingénieurs ingénieures techniciens techniciennes
-chauffeurs chauffeuses camionneurs camionneuses travailleuses
-aides-soignants aides-soignantes aide-soignants aide-soignantes soignants soignantes
-consultantes courtiers courtières opérateurs opératrices assistantes
-soudeurs soudeuses plombiers plombières cuisiniers cuisinières agriculteurs agricultrices
-musiciens musiciennes producteurs productrices bénévoles psychologues
-denturologistes écrivains écrivaines scénaristes facteurs prestataires
-sergents protecteurs protectrices receveurs receveuses séquestres soldates
-conducteurs conductrices cliniciens cliniciennes optométristes salariés salariées responsables
-coffreurs charpentiers aumôniers aumônières réceptionnistes caissiers caissières serveurs serveuses
-mécaniciens mécaniciennes électriciens électriciennes ambulanciers ambulancières
-interprètes traducteurs traductrices journalistes chercheurs chercheuses scientifiques analystes
-programmeurs programmeuses développeurs développeuses pharmaciens pharmaciennes vétérinaires
-physiothérapeutes nutritionnistes hygiénistes parajuristes apprentis apprenties secrétaires
-inspecteurs inspectrices vérificateurs vérificatrices entrepreneurs entrepreneures pigistes
-gardiennes éducateurs éducatrices bibliothécaires économistes politiciens politiciennes
-sénateurs sénatrices messagers messagères pêcheurs pêcheuses bouchers bouchères
-boulangers boulangères jardiniers jardinières coiffeurs coiffeuses esthéticiens esthéticiennes barbiers
-recruteurs recruteuses coordonnateurs coordonnatrices conférenciers conférencières
-entraîneurs entraîneuses urologues podologues praticiens praticiennes expertes
-administrateurs administratrices nettoyeurs nettoyeuses gouvernantes menuisiers menuisières
-machinistes monteurs-ajusteurs chiropraticiens chiropraticiennes diététistes
-répartiteurs répartitrices paysagistes commis-comptables aidants aidantes pilotes
-investisseurs investisseuses manutentionnaires caristes lieutenants productrices
-coursiers coursières officiers officières intervenants intervenantes gérants gérantes
-concepteurs conceptrices fiduciaires mairesses nounous volontaires revendeurs revendeuses
-concessionnaires équipages députées
-
-hommes femmes dames humains humaines inconnus inconnues conjoints-de-fait
-mesdames madames mademoiselles mesdemoiselles misses mmes mlles
-mamies papis potes buddies hubbies sirs madams females males
-customers refugees youths minors dependents dependants
-demandeuses clientes usagers usagères utilisateurs utilisatrices
-citoyennes résidentes immigrantes étrangères réfugiés réfugiées
-visiteurs visiteuses aînées mineurs mineures personnes-à-charge
-patients patientes couples contacts recipients
-executors trustees beneficiaries guardians guarantors sponsors landlords owners homeowners
-exécuteurs exécutrices liquidateurs liquidatrices bénéficiaires
-tuteurs tutrices garantes répondants répondantes propriétaires locateurs locatrices
-défunts défuntes décédés décédées
-plaintiffs appellees appellants defendants esposas
-givers takers donneurs donneuses preneurs preneuses
-survivants survivantes migrantes ressortissantes
-plaignants plaignantes intimés intimées appelants appelantes défendeurs défenderesses
-nonresidents non-résidents non-résidentes
+conjoints-de-fait
+madames mmes mlles
+demandeuses utilisatrices
+résidentes immigrantes
+personnes-à-charge
+liquidatrices
+tutrices répondantes locatrices
+appellees esposas
+preneuses
+migrantes ressortissantes
+intimées appelantes défenderesses
+non-résidents non-résidentes
 noms-de-famille
 
-ouvrier ouvrière ouvriers ouvrières
-successor successors successeur successeure successeurs successeures
-pensioner pensioners pensionné pensionnée pensionnés pensionnées
-vétéran vétérane vétérans vétéranes
-obstetrician obstetricians gynaecologist gynaecologists gynecologist gynecologists
-obstétricien obstétricienne obstétriciens gynécologue gynécologues
-custodian custodians gardien gardiens gardienne gardiennes
-generalist generalists généraliste généralistes
-helper helpers fighter fighters
-caterer caterers traiteur traiteuse traiteurs
-carer carers aide-familiale
-pipefitter pipe-fitter pipefitters tuyauteur tuyauteuse tuyauteurs
-coxswain coxswains timonier timonière
-psychotherapist psychotherapists psychothérapeute psychothérapeutes
-beekeeper beekeepers apiculteur apicultrice apiculteurs apicultrices
-evangelist evangelists évangéliste évangélistes
-instructor instructors instructeur instructrice instructeurs instructrices
+successeure successeures
+pensionnée pensionnées
+vétérane vétéranes
+traiteuse
+aide-familiale
+pipefitter pipe-fitter pipefitters tuyauteuse
+timonière
+psychothérapeutes
+apicultrices
+instructrice instructrices
 endodontist endodontists endodontiste endodontistes
-photographer photographers photographe photographes
-promoter promoters promoteur promotrice promoteurs
-couturier couturière couturiers couturières tailor tailors
-policier policière policiers policières policeman policemen policewoman policewomen
-jurist jurists juriste juristes
-massotherapist massotherapists massothérapeute massothérapeutes masseur masseuse
-shopkeeper shopkeepers commerçant commerçante commerçants boutiquier boutiquière
-storekeeper storekeepers magasinier magasinière magasiniers
-footballer footballers footballeur footballeuse footballeurs
-sonologist sonologists échographiste échographistes
-cadets
-claimant claimants réclamant réclamante réclamants
-registrant registrants
-seeker seekers chercheuse
-founder founders fondateur fondatrice fondateurs fondatrices
-reservist reservists réserviste réservistes
-missionary missionaries missionnaire missionnaires
-preparer preparers préparateur préparatrice préparateurs
-communicator communicators communicateur communicatrice communicateurs
-undergraduate undergraduates
-bachelor bachelors bachelier bachelière bacheliers baccalauréat
+massotherapist massotherapists massothérapeute massothérapeutes
+sonologist sonologists échographistes
+réclamante réclamants
+preparers
+communicatrice
 co-executor co-executors coexécuteur coexécutrice
-apostle apostles apôtre apôtres
 hijabi hijabis
-somebody
-heir heirs héritier héritière héritiers héritières
-newborn newborns nouveau-né nouveau-née nouveaux-nés nourrisson nourrissons
-infant infants
-guard guards
-specialist specialists spécialiste spécialistes
-maid maids bonne bonnes domestique domestiques
-tutor tutors précepteur préceptrice
-buyer buyers acheteur acheteuse acheteurs
-player players joueur joueuse joueurs joueuses
-particulier particulière particuliers particulières
-laitier laitière laitiers
+nouveau-née
 """.split())
 
-# Job words that are also surnames (Cook, Farmer, Crane, Major, patron) are ordinary
-# role words above, so they are left visible even when they stand alone.
-# "driver" and "parent" are ordinary cleanup words, even when they stand alone.
+# Surname-shaped job words that are ordinary dictionary words (cook, farmer, crane,
+# driver, parent) are not repeated here. They stay in the dictionary files.
 
 DESCRIBING_WORDS = set("""
-truck insulation nursing certified fashion live-in live university forklift civil mechanical electrical
-dental home social food service part-time full-time foreign farm previous senior government permanent
-temporary landed married dual-citizen divorced single oldest youngest eldest internationally trained
-graduated newly new immigration dear any caf old year years five sixty seventy eighty ninety rural
-international elderly disabled sick late adult adults young adoptive biological step
-camion de du des d la le l' cas permanent permanente temporaire temporaires étranger étrangère étrangers
-étrangères agricole agricoles marié mariée divorcé divorcée monoparental monoparentale célibataire
-âgé âgée âgés âgées handicapé handicapée malade adulte adultes adoptif adoptive biologique légal légale
-international internationale internationaux supérieur supérieure délégué déléguée rural rurale
-social sociale sociaux sociales mis aîné sage
-sergeant team sponsoring accompanying designated authorized authorised succeeding
-brown black white testamentaire en sciences agronomiques
-protected professional commercial skilled qualified registered graduate bedside
-heavy initial revenue status business healthcare health expired former older
-intended married last grand biological adopted dependent common law
-common-law hearing impaired foreign support self employed ambulance mécanique
-automobile remorque grue mobile professionnel professionnelle
-électrique industriel industrielle warehouse entrepôt school école scolaire passport passeport
-community immigration pilot development human resources resource
-agency agencies agence agences covid covid-19 covid19 coronavirus
-house houses maison maisons
-relations compliance finance sales marketing investor rural almost over
-dear or with disabilities disability non autre sole biochemistry tractor
-agriculture industrial clinique clinical bedside border trust material
-secondary compassionate marginalized narcissistic football tax expired
-current exchange great auto care travelling traveling who is not them
-agée individuals self-employed
-certifié certifiée universitaire dentaire alimentaire gouvernement gouvernemental
-formé formée diplômé diplômée cadet cadette binational binationale
-équipe général générale accompagnant accompagnante désigné désignée autorisé autorisée
-protégé protégée qualifié qualifiée inscrit inscrite enregistré enregistrée
-lourd lourde revenu statut santé expiré expirée ancien ancienne adopté adoptée
-dépendant dépendante autonome élection communautaire développement
-ressource ressources conformité financier financière ventes handicap invalidité
-seul seule biochimie tracteur frontière fiducie secondaire compassionnel
-marginalisé marginalisée narcissique impôt fiscal actuel actuelle soins
-isolant isolation civil civile blanc noir brun mode
-visa visas evisa supervisa super transit temporal passport passports passeport passeports
-permit permits permis certificate certificates certificat certificats
-license licence licenses licences card cards carte cartes
-document documents citizenship citoyenneté
-birth naissance marriage mariage death décès
-identity identité identification id
-work travail study étude visit visite tourist touriste touristique
-travel voyage médical medicale police insurance assurance turista
-office bureau renewal renouvellement personal personnelle
-phone téléphone cell cellulaire email emails e-mail courriel courriels
-mail mails mailing mailed letter letters lettre lettres courrier courriers
-postal postale postales inbox inboxes voicemail voicemails messagerie
-correspondence correspondance correspondant correspondante correspondent correspondents
-envelope enveloppe envelopes enveloppes parcel parcels colis postage
-alert alerts alerte alertes
-biometric biometrics biométrique biométriques
-plan plans confirming confirmation confirmations
-address addresses adresse adresses receipt reçu payroll paie
-université temps partiel partielle plein pleine temps-partiel temps-plein mi-temps
-précédent précédente benjamin benjamine nouvellement cher chère chers chères
-single-parent delegate delegates wise parrainage suivant suivante
-blanche noire brune testamentary in science sciences agronomic commerciale initiale
-affaires entreprise prévu prévue dernier dernière grande grands grandes fait loi
-audition malentendant malentendante déficient déficiente soutien trailer
-communauté commercialisation échange arrière itinérant itinérante chevet matériel matérielle
-other autres presque plus ou avec qui est pas
-cinq soixante soixante-dix quatre-vingts quatre-vingt quatre-vingt-dix
-loan loans prêt prêts gain gains
-marital matrimonial matrimoniaux matrimoniale
-engaged engagé engagée
-born né née newborn nouveau-ne
-religious religieux religieuse religion religions
-progress progrès tracker trackers suivi suivis
-visiting visitant
-private privé privée privés privées
-early childhood enfance
-starting date dates
-charity charities charité charitable
-pathway pathways parcours voie voies
-position positions poste postes
-hôtel hôtels
-pizza steak bacon meat meats viande viandes milk lait juice jus fruit fruits
-profit profits bénéfice bénéfices
-nonprofit non-profit
-feral sauvage sauvages pig pigs porc porcs cochon cochons
-slip slips feuillet feuillets
-dementia démence
-agreement agreements entente ententes accord accords
-sponsorship parrainages
-affairs
-cancer
-company companies compagnie compagnies société sociétés
-software logiciel logiciels
-puppy puppies chiot chiots
-note notes
-ahead devant
-republic république
-gross gros groceries épicerie
-mercury mercure
-idiot idiots idiote idiotes
-those these
-nato otan ielts etas
+live-in
+part-time full-time
+dual-citizen
+agronomiques
+common-law
+covid covid-19 covid19
+self-employed
+binational binationale
+accompagnante
+compassionnel
+evisa
+courriels
+biometric biometrics
+temps-partiel temps-plein mi-temps
+benjamin
+single-parent
+non-profit
+parrainages
+nato otan ielts
 nslc
-pipi kacka caca pee
-engagés engagées
-custody
-medal medals médaille médailles
-vape vapes vaping vapotage vapoter
-retirement retraite
-terminated congédié congédiée fired
-renew renewal renouveler
-fingerprint fingerprints empreinte empreintes
-delivery deliveries livraison livraisons
-username usernames identifiant identifiants
-password passwords
-login logins connexion connexions
-profile profiles profil profils
-hunting chasse
-calculator calculators calculateur calculatrice
-church churches église églises
-grippe influenza flu vaccine vaccines vaccin vaccins
-room rooms
-autism autisme autistic autiste
-association associations
-unemployment chômage underemployed sous-employé
-unemployed sans-emploi chômeur chômeuse
-receiving recevant
-nicotine
-stamp stamps timbre timbres cachet cachets
-maintenance entretien
-profession professions
-lockout verrouillage
-guide guides
-section sections
-language langue langues
-treaty treaties traité traités
-médias média
-transfer transfers virement virements e-transfer
-blizzard blizzards tempête tempêtes
-fédéral fédérale fédéraux
-provincial provinciale
-master masters maîtrise
-supplément suppléments
-invitation invitations
-assessment assessments évaluation évaluations
-area areas zone zones
-skill skills compétence compétences
-machine machines
-cleaning nettoyage
-elementary élémentaire
-driving conduite
-hacker hackers pirate pirates
-quran coran
-junior
-engineering génie
-eastern eastern oriental orientale
-annuity annuities rente rentes
-security sécurité
-schedule schedules annexe annexes horaire horaires
-line lines ligne lignes
-return returns déclaration declarations
-audit audits
-northern nord nordique
-collège collèges
-job jobs emploi emplois
-program programs programme programmes
-embassy embassies ambassade ambassades
-pool pools bassin bassins
-group groups groupe groupes
-average moyen moyenne
-poor pauvre pauvres
-laboratory laboratoire laboratoires
-army armée
-department departments ministère ministères
-maiden
-trade trades métier métiers
-éducation
-nursery nurseries garderie garderies
-allergy allergies allergie
-primary primaire primaires
-public publique
-grade grades
-sex sexe
-offender offenders délinquant délinquante
-record records dossier dossiers
-teaching enseignement
-pack packs paquet paquets
-real réel réelle
-migration
-asylum asile
-refusal refus
-remittance remittances remise remises
-voucher vouchers
-photo photos
-degree degrees diplôme diplômes
-pastry pâtisserie
-stroke avc
-restoration rétablissement
-processing traitement
-center centre centers centres
-sharing partage
-league ligue ligues
-small
-independent indépendant indépendante
-taxes impôts
-forms formulaires
-widowed veuvage
-separated séparé séparée
-pregnant enceinte grossesse
-deaf sourd sourde sourds sourdes
-military militaire militaires
-scholarship scholarships bourse bourses
-physics physique
-somebody
-first premier première premiers
-nation nations
-machinery machinerie
-township townships canton cantons
-heat pump pompe thermopompe thermopompes heat-pump
-mini split
-fighter
-construction
-poultry volaille
-familiar familier familière familier
-represented représenté représentée
-regular régulier régulière
-genetic génétique
-actual
-high élevé élevée
-blue bleu bleue
-red rouge
-light légère lite
-beer beers bière bières lager ale ales
-seal sceau sceaux
-delay delays délai délais
-douane douanes customs
-frais fee fees
-condo condos condominium condominiums
-budget budgets
-appointment appointments rendez-vous
-diabetes diabète
-vitamin vitamins vitamine vitamines
-recruitment recrutement
-displaced déplacé déplacée
-waiver waivers dispense exemption exemptions
-witness témoin témoins
-graduates graduate
-drug drugs drogue drogues
-addict addicts toxicomane toxicomanes
-glasses lunettes
-population populations
-hurricane hurricanes ouragan ouragans
-victim victims victime victimes
-builder builders constructeur constructrice constructeurs
-électoral électorale
-teen teens ado ados adolescent adolescente adolescents
-stakeholder stakeholders
-limit limits limite limites plafond plafonds
-défense
-dairy
-civilian civilians civil
-adaptation adapt
-tornado tornados tornade tornades
-schizophrenic schizophrène
-power-of-attorney procuration
-maternity maternité
-leave leaves congé congé conges
-full time
-express entry entrée
-aids
-bank banks banque banques
-union unions syndicat syndicats
-commun mortel mortelle mortels
+kacka
+vapotage vapoter
+identifiants
+sous-employé
+sans-emploi
+e-transfer
+quran
+avc
+thermopompe thermopompes heat-pump
+constructrice
+tornados
+power-of-attorney
 """.split())
 
 NATIONALITIES = set("""
-canadian canadians canadien canadienne canadiens canadiennes cdn
-american américain américaine americans
-british britannique britanniques english anglais anglaise scottish écossais écossaise
-irish irlandais irlandaise welsh gallois galloise
-french français française francophone francophones
-german allemand allemande italian italien italienne spanish espagnol espagnole
-portuguese portugais portugaise polish polonais polonaise russian russe
-romanian roumain roumaine bulgarian bulgare hungarian hongrois hongroise
-greek grec grecque turkish turc turque
-albanian albanais albanaise bosnian bosniaque serbian serbe croatian croate
-slovenian slovène slovenian slovak slovaque czech tchèque
-lithuanian lituanien lituanienne latvian letton lettone estonian estonien estonienne
-finnish finlandais finlandaise swedish suédois suédoise norwegian norvégien norvégienne
-danish danois danoise dutch néerlandais néerlandaise hollandais hollandaise
-belgian belge austrian autrichien autrichienne swiss suisse
-luxembourgish luxembourgeois luxembourgeoise icelandic islandais islandaise
-maltese maltais maltaise cypriot chypriote moldovan moldave
-belarusian biélorusse macedonian macédonien macédonienne monténégrin
-kosovar ukrainian ukrainien ukrainienne
-armenian arménien arménienne georgian géorgien géorgienne
-azerbaijani azerbaïdjanais azerbaïdjanaise kazakh kazakhe uzbek ouzbek
-tajik tadjik turkmen turkmène kyrgyz kirghize
-korean coréen coréenne japanese japonais japonaise chinese chinois chinoise
-taiwanese taïwanais taïwanaise mongolian mongol mongole
-thai thaïlandais thaïlandaise burmese birman birmane cambodian cambodgien cambodgienne
-laotian laotien laotienne vietnamese vietnamien vietnamienne
-filipino filipina philippin philippine indonesian indonésien indonésienne
-malaysian malaisien malaisienne malais malaise singaporean singapourien singapourienne
-indian indien indienne pakistani pakistanais pakistanaise
-bangladeshi bangladais bangladaise nepali népalais népalaise nepalese
+canadian canadians cdn
+american americans
+english scottish
+irish
+german italian spanish
+portuguese russian
+romanian bulgarian hungarian
+greek turkish
+albanian bosnian serbian croatian
+slovenian slovenian slovak czech
+lithuanian latvian estonian
+finnish swedish norwegian
+belgian austrian swiss
+luxembourgish icelandic
+maltese maltaise cypriot moldovan
+belarusian biélorusse macedonian
+ukrainian
+armenian georgian
+azerbaijani azerbaïdjanaise kazakhe uzbek ouzbek
+tajik turkmen turkmène kyrgyz
+korean japanese chinese
+taiwanese taïwanais taïwanaise mongolian
+burmese cambodian
+laotian vietnamese
+filipino filipina indonesian
+malaysian singaporean singapourien singapourienne
+indian pakistani
+bangladeshi bangladaise nepali nepalese
 bhutanese bhoutanais sri-lankan srilankan lankan
-maldivian maldivien afghan afghane
-iranian iranien iranienne iraqi irakien irakienne syrian syrien syrienne
-lebanese libanais libanaise jordanian jordanien jordanienne
-palestinian palestinien palestinienne palestine israeli israélien israélienne
-saudi saoudien saoudienne émirati émirienne kuwaiti koweïtien koweïtienne
-qatari qatarien qatarienne bahraini bahreïni omani omanais yéménite yemeni
-turkish kurdish kurde persian persan persane arab arabe
-egyptian égyptien égyptienne libyan libyen libyenne tunisian tunisien tunisienne
-algerian algérien algérienne moroccan marocain marocaine
-mauritanian mauritanien mauritanienne
-nigérian nigériane nigérien nigérienne
-ghanaian ghanéen ghanéenne ivoirien ivoirienne ivorian
-béninois béninoise togolese togolais togolaise
-burkinabè malian malien malienne senegalese sénégalais sénégalaise
-guinean guinéen guinéenne bissau-guinean bissau-guinéen
-sierra-leonean sierra-léonais liberian libérien libérienne
+maldivian maldivien
+iranian iraqi syrian
+lebanese jordanian jordanien
+palestinian palestine israeli
+saudi émirati émirienne kuwaiti koweïtien koweïtienne
+qatari qatarien qatarienne bahraini bahreïni omanais yéménite yemeni
+turkish kurdish persian arab
+egyptian libyan tunisian
+algerian moroccan
+mauritanian mauritanien
+nigérienne
+ghanaian ghanéen ghanéenne ivorian
+béninoise togolese
+malian senegalese
+guinean bissau-guinean bissau-guinéen
+sierra-leonean sierra-léonais liberian libérienne
 gambian gambien gambienne
-cameroonian camerounais camerounaise chadian tchadien tchadienne
-central-african centrafricain centrafricaine gabonese gabonais gabonaise
-congolese congolais congolaise
+cameroonian chadian tchadien tchadienne
+central-african gabonese
+congolese
 equatorial-guinean équato-guinéen sao-tomean santoméen
 cape-verdean cap-verdien cap-verdienne
-ethiopian éthiopien éthiopienne eritrean érythréen érythréenne
-somali somalien somalienne djiboutian djiboutien djiboutienne
-kényan kényane ugandan ougandais ougandaise tanzanian tanzanien tanzanienne
-rwandan rwandais rwandaise burundian burundais burundaise
-sudanese soudanais soudanaise south-sudanese sud-soudanais sud-soudanaise
-south-african sud-africain sud-africaine
-angolan angolais angolaise mozambican mozambicain mozambicaine
+ethiopian eritrean érythréen
+somali djiboutian djiboutien djiboutienne
+kényane ugandan tanzanian tanzanien tanzanienne
+rwandan rwandais rwandaise burundian burundaise
+sudanese south-sudanese sud-soudanais sud-soudanaise
+south-african
+angolan angolaise mozambican mozambicain mozambicaine
 zambian zambien zambienne zimbabwean zimbabwéen zimbabwéenne
 malawian malawite namibian namibien namibienne botswanan botswanais botswanaise
-mosotho basotho swazi swati malagasy malgache mauritian mauricien mauricienne
+mosotho basotho swazi swati malagasy mauritian mauricien
 seychellois comorian comorien comorienne
-mexican mexicain mexicaine american américain américaine
-canadian canadien canadienne québécois québécoise quebecer quebecker
+mexican american
+canadian quebecer quebecker
 albertan albertans albertain albertaine albertains albertaines
 ontarian ontarians ontarien ontarienne ontariens ontariennes
 manitoban manitobans manitobain manitobaine manitobains manitobaines
@@ -682,7 +313,7 @@ saskatchewanian saskatchewanais saskatchewanaise
 british-columbian britanno-colombien britanno-colombienne
 new-brunswicker néo-brunswickois néo-brunswickoise
 nova-scotian néo-écossais néo-écossaise
-newfoundlander newfoundlanders terre-neuvien terre-neuvienne terre-neuviens
+newfoundlander newfoundlanders terre-neuvienne terre-neuviens
 labradorian labradorians
 prince-edward-islander prince-édouardien
 yukoner yukoners yukonnais yukonnaise
@@ -696,32 +327,31 @@ calgarian calgaryens edmontonian edmontonians
 vancouverite vancouverites vancouverois vancouveroise
 winnipeger winnipegeois haligonian haligonians
 saskatonian
-guatemalan guatémaltèque honduran hondurien hondurienne
-salvadoran salvadorien salvadorienne nicaraguan nicaraguayen nicaraguayenne
-costa-rican costaricain costaricaine panamanian panaméen panaméenne
-cuban cubain cubaine dominican dominicain dominicaine haitian haïtien haïtienne
-jamaican jamaïcain jamaïcaine trinidadian trinidadien trinidadienne
+guatemalan honduran hondurienne
+salvadoran nicaraguan
+costa-rican costaricaine panamanian
+cuban dominican haitian
+jamaican trinidadian trinidadien
 barbadian barbadien barbadienne bahamian bahaméen bahaméenne
-guyanese guyanais guyanaise surinamese surinamais surinamaise
-colombian colombien colombienne venezuelan vénézuélien vénézuélienne
-ecuadorian équatorien équatorienne peruvian péruvien péruvienne
-bolivian bolivien bolivienne chilean chilien chilienne
-argentine argentin argentinian argentine brazilian brésilien brésilienne
-uruguayan uruguayen uruguayenne paraguayan paraguayen paraguayenne
-australian australien australienne new-zealander zealander néo-zélandais néo-zélandaise zélandais zélandaise
-fijian fidjien fidjienne samoan samoane tongan
-african africain africaine european européen européenne asian asiatique
+guyanese guyanaise surinamese surinamais surinamaise
+colombian venezuelan
+ecuadorian équatorienne peruvian
+bolivian chilean
+argentinian brazilian
+uruguayan uruguayenne paraguayan
+australian new-zealander zealander zélandais zélandaise
+fijian fidjien fidjienne samoane tongan
+african european asian
 latino latina hispanic caribéen caribean caribbean
-tamil tamoul tamoule punjabi pendjabi
-inuit métis métisse inuk indigenous aboriginal autochtone autochtones indigène indigènes
-us usa
+tamil tamoule punjabi
+inuit inuk
 monténégrine kosovare ouzbèke tadjike bhoutanaise sri-lankais sri-lankaise maldivienne
 bahreïnie omanaise émirien émiratie beninese bissau-guinéenne sierra-léonaise
 équato-guinéenne santoméenne seychelloise lésothan lésothane guyanien guyanienne
 labradorien labradorienne prince-édouardienne calgarien calgarienne
 edmontonien edmontonienne winnipegoise haligonien haligonienne
-saskatonien saskatonienne tongien tongienne hispanique hispaniques
-caribéenne antillais antillaise pendjabie nunavutois nunavutoise
+saskatonien saskatonienne tongien tongienne
+pendjabie nunavutois nunavutoise
 territorian territorians ténoise franco-ténoise
 """.split())
 
@@ -740,61 +370,61 @@ moncton charlottetown iqaluit whitehorse yellowknife lethbridge nanaimo
 kamloops chilliwack peterborough belleville cornwall brandon thompson
 ajax pickering whitby milton brantford cambridge welland niagara sudbury
 timmins dartmouth brossard terrebonne repentigny blainville drummondville
-granby rimouski shawinigan joliette saguenay chicoutimi jonquière
-lévis coquitlam delta langley surrey saanich kanata nepean orléans
-hull chelsea dieppe airdrie leduc lloydminster brooks yorkton
-estevan weyburn penticton vernon cranbrook nelson squamish whistler
+granby rimouski shawinigan saguenay chicoutimi jonquière
+lévis coquitlam langley saanich kanata nepean orléans
+chelsea dieppe airdrie leduc lloydminster yorkton
+estevan weyburn penticton vernon cranbrook squamish
 bathurst edmundston miramichi campbellton truro kentville summerside
-stratford gander stephenville inuvik sarnia woodstock orillia collingwood
+stratford stephenville inuvik sarnia woodstock orillia collingwood
 kenora dryden victoriaville magog rouyn-noranda alma matane gaspé
-boucherville chambly varennes beloeil mirabel
+boucherville chambly beloeil mirabel
 ontario québec alberta manitoba saskatchewan yukon nunavut
-newfoundland labrador brunswick pei columbia colombie écosse
-colombie-britannique nouvelle-écosse terre-neuve
+newfoundland labrador brunswick pei columbia colombie
+colombie-britannique nouvelle-écosse
 terre-neuve-et-labrador nouveau-brunswick île-du-prince-édouard
 ipe nwt tno c-b cb bc
 nairobi mombasa lagos abuja accra cairo johannesburg pretoria durban
-kampala kigali lusaka harare dakar abidjan bamako casablanca rabat tunis
-alger algiers dubai doha riyadh jeddah manila delhi mumbai bombay kolkata
+kampala kigali lusaka harare dakar abidjan bamako casablanca tunis
+alger algiers dubai doha riyadh jeddah delhi mumbai bombay kolkata
 chennai bangalore hyderabad karachi lahore islamabad dhaka colombo
-kathmandu beijing shanghai guangzhou shenzhen taipei tokyo osaka seoul
+kathmandu beijing guangzhou shenzhen taipei tokyo osaka seoul
 singapore singapour bangkok jakarta hanoi saigon sydney melbourne brisbane
-perth auckland wellington christchurch manchester birmingham glasgow dublin
+perth auckland christchurch manchester birmingham glasgow dublin
 paris lyon marseille brussels bruxelles amsterdam rotterdam berlin munich
-frankfurt hamburg rome milan madrid barcelona lisbon lisbonne vienna vienne
+frankfurt rome milan madrid barcelona lisbon lisbonne vienna
 geneva genève zurich zurich stockholm oslo copenhagen helsinki
 warsaw varsovie prague budapest bucharest athens istanbul ankara moscow
-moscou kyiv kiev mexico mexique guadalajara monterrey bogotá lima
+moscou kyiv kiev mexique guadalajara monterrey bogotá
 santiago washington seattle boston chicago houston dallas atlanta miami
-detroit minneapolis phoenix denver philadelphia
+detroit minneapolis denver philadelphia
 afghanistan albania albanie algeria algérie andorra andorre angola
-argentina argentine armenia arménie australia australie austria autriche
+argentina armenia arménie australia australie austria autriche
 azerbaijan azerbaïdjan bahamas bahrain bahreïn bangladesh
-barbados belarus biélorussie belgium belgique belize bénin
-bhutan bhoutan bolivia bolivie bosnia bosnie botswana brazil brésil
+barbados belarus biélorussie belgium belize
+bhutan bhoutan bolivia bolivie bosnia bosnie botswana brazil
 brunei bulgaria bulgarie burundi cambodia cambodge cameroon cameroun chad tchad
-chile chili china chine colombia comoros comores congo croatia croatie cuba
-cyprus chypre czechia tchéquie denmark danemark djibouti dominica
-dominique ecuador équateur egypt égypte eritrea érythrée
+chile colombia comoros comores congo croatia croatie cuba
+cyprus czechia tchéquie denmark danemark djibouti dominica
+dominique ecuador egypt égypte eritrea érythrée
 estonia estonie eswatini ethiopia éthiopie fiji fidji finland finlande
-france gabon gambia gambie georgia géorgie germany allemagne ghana
-greece grèce grenada grenade guatemala guinea guinée guyana
-haïti honduras hungary hongrie iceland islande india inde indonesia indonésie
+france gabon gambia gambie georgia géorgie germany ghana
+greece grèce grenada guatemala guyana
+haïti honduras hungary hongrie iceland islande india indonesia indonésie
 iran iraq irak ireland irlande israël italy italie
-jamaica jamaïque japan japon jordan jordanie kazakhstan kiribati
+jamaica jamaïque jordan jordanie kazakhstan kiribati
 kosovo kuwait koweït kyrgyzstan kirghizistan laos latvia lettonie
 lebanon liban lesotho liberia libya libye liechtenstein lithuania lituanie
-luxembourg madagascar malawi malaysia malaisie maldives mali malta malte
-mauritania mauritanie mauritius mexico micronesia moldova moldavie monaco
-mongolia mongolie monténégro morocco maroc mozambique myanmar
+luxembourg madagascar malawi malaysia malaisie maldives mali
+mauritania mauritanie mauritius micronesia moldova moldavie monaco
+mongolia monténégro maroc mozambique myanmar
 birmanie namibia namibie nauru népal netherlands nicaragua niger
-nigeria norway norvège oman pakistan palau palestine panama paraguay
-peru pérou philippines poland pologne portugal qatar romania roumanie
+nigeria norway norvège oman pakistan palau palestine paraguay
+peru poland pologne portugal qatar romania roumanie
 russia russie rwanda samoa sénégal serbia serbie seychelles
 slovakia slovaquie slovenia slovénie somalia somalie spain espagne
-sudan soudan suriname sweden suède switzerland suisse syria syrie
+sudan soudan suriname sweden switzerland syria syrie
 taïwan tajikistan tadjikistan tanzania tanzanie thailand
-thaïlande togo tonga tunisia tunisie turkey turquie turkmenistan
+thaïlande togo tonga tunisia tunisie turquie turkmenistan
 tuvalu uganda ouganda ukraine uruguay uzbekistan ouzbékistan
 vanuatu venezuela vietnam yémen zambia zambie zimbabwe
 pays-bas états-unis royaume-uni émirats-arabes-unis
@@ -804,7 +434,7 @@ guinée-équatoriale côte-d-ivoire
 burkina-faso sierra-leone cap-vert sao-paulo buenos-aires los-angeles
 hong-kong puerto-rico el-salvador kuala-lumpur addis-ababa dar-es-salaam
 cape-town abu-dhabi ho-chi-minh san-francisco new-york
-england angleterre britain grande-bretagne wales pays-de-galles
+england britain grande-bretagne pays-de-galles
 canda canadda
 st-catharines saint-catharines st-hyacinthe saint-hyacinthe
 """.split())
@@ -999,27 +629,26 @@ SERVICE_PHRASES = {
     ("centre", "de", "service", "national", "de", "prêts", "aux", "étudiants"),
 }
 
-# Companies and products (EN and FR). A company word is always left visible,
-# including inside a longer span ("Amazon Sarah" keeps "Sarah", "Uber Driver"
-# is dropped). One-word brands live in COMPANIES. Multi-word names live in
-# COMPANY_PHRASES so a bare surname that is also a brand ("Bell", "Rogers",
-# "Ford", "Hilton") still stays redacted.
+# Companies and products that are not already dictionary words (EN and FR).
+# A company word is left visible inside a longer span ("Airbnb Sarah" keeps "Sarah").
+# One-word brands live in COMPANIES. Multi-word names live in COMPANY_PHRASES.
+# Dictionary brands and surname-brands ("Amazon", "Bell", "Rogers", "Ford") are not listed.
 COMPANIES = set("""
-amazon airbnb uber lyft doordash door-dash instacart skipthedishes
-walmart wal-mart costco shopify ebay etsy paypal stripe remitly amex
-google facebook instagram tiktok tik-tok netflix spotify crave youtube
-whatsapp snapchat twitter linkedin github microsoft xbox outlook hotmail
-gmail icloud aws amzn adobe oracle ibm salesforce zoom intel nvidia
-samsung apple starbucks westjet telus scotiabank scotia loblaws sobeys
-dollarama kijiji mastercard rexall intact aviva wawanesa desjardins
-simplii tangerine manulife wealthsimple questrade cibc hsbc eqbank
-fedex purolator dhl ups canpar intelcom dayforce ceridian workday
+airbnb uber lyft doordash door-dash instacart skipthedishes
+walmart wal-mart costco shopify ebay etsy paypal remitly amex
+facebook instagram tiktok tik-tok netflix spotify youtube
+whatsapp snapchat linkedin github microsoft xbox hotmail
+gmail icloud aws amzn ibm salesforce nvidia
+samsung starbucks westjet telus scotiabank scotia loblaws sobeys
+dollarama kijiji mastercard rexall wawanesa desjardins
+simplii manulife wealthsimple questrade cibc hsbc eqbank
+fedex purolator dhl canpar intelcom dayforce ceridian
 honda toyota hyundai nissan mazda volkswagen audi kia subaru chevrolet
-chevy gmc chrysler jeep bmw mercedes lexus acura tesla lululemon nike
-adidas staples indigo ikea subway kfc popeyes pharmaprix shoppers
+chevy gmc chrysler bmw mercedes lexus acura tesla lululemon nike
+adidas ikea kfc popeyes pharmaprix
 vidéotron couche-tard petro-canada hydro-québec
-maxi provigo superc super-c freshco foodland rona canac lcbo saq
-bestbuy fido koodo fizz sunwing transat flair swoop expedia vrbo
+provigo superc super-c freshco foodland rona canac lcbo saq
+bestbuy fido koodo sunwing vrbo
 wayfair booking.com hotels.com
 molson coors budweiser labatt koho abbvie catelli
 """.split())
@@ -1097,8 +726,8 @@ COMPANY_PHRASES = {
 # bare given name stays redacted ("Noël", "Louis Riel", "Terry Fox", "Grace").
 # "Day" is cleared only inside a holiday phrase ("Remembrance Day").
 HOLIDAYS = set("""
-christmas xmas easter halloween thanksgiving remembrance
-pâques hanukkah hanukah hanoucca hanoukka chanukah
+christmas xmas easter halloween
+hanukkah hanukah hanoucca chanukah
 diwali dipavali kwanzaa nowruz holi vesak passover juneteenth
 saint-jean-baptiste st-jean-baptiste saint-valentin st-valentin
 eid-al-fitr eid-al-adha aid-el-fitr aid-el-adha
@@ -1195,60 +824,34 @@ HOLIDAY_PHRASES = {
 
 # Government of Canada program, benefit, account and form acronyms (EN and FR).
 # Registered accounts sit with CELI: REER, REEE, REEI, FERR, CELIAPP, and the plans
-# people open or withdraw from next to them (RAP, REEP, CRI, FRV).
+# people open or withdraw from next to them (REEP, FRV). Dictionary words such as
+# SIN, RAP, and CRI are not repeated here.
 GC_ACRONYMS = set("""
-cra arc esdc edsc ircc sc msca mdsc gc cbsa asfc
-ei ae roe re sin nas noa avc cpp rpc qpp rrq oas sv gis srg oasp
-ccb acs ace cdb cwb acst actb gst hst tps tvh cerb pcu crb pcre cesb
-cdcp rcsd rcsdc dtc ciph rdsp reei resp reee clb bec tfsa celi rrsp reer fhsa celiapp
-rrif ferr lira cri lrsp reir lif frv rpp rpa dpsp rpdb prpp rpac rver vrsp
-rap reep llp cesg scee qesi iqee gic cpg cdic sadc
+cra esdc edsc ircc sc msca mdsc gc cbsa asfc
+ei ae nas noa avc cpp rpc qpp rrq oas sv srg oasp
+ccb acs cdb cwb acst actb gst hst tps tvh cerb pcu crb pcre cesb
+cdcp rcsd rcsdc dtc ciph rdsp reei resp reee clb tfsa celi rrsp reer fhsa celiapp
+rrif ferr lrsp reir lif frv rpp rpa dpsp rpdb prpp rpac rver vrsp
+reep llp cesg scee qesi iqee gic cpg cdic sadc
 celis tfsas reers rrsps reees resps reeis rdsps fhsas
-copr pr rp pgwp pgwpp lmia eimt eta ave atip aiprp maid amm bn nr pm mp mpp nexus
+copr pr rp pgwp pgwpp lmia eimt atip aiprp amm bn nr pm mp mpp
 uci iuc noc cnp pnp pcp teer crs scg fsw cec fst trv vrt sowp bowp iec eic
 prtd tvrp gcms gckey carm sinp oinp bcpnp ainp nbpnp nspnp peinp
 netfile impotnet efile cews ssuc ceba cuec crcb crsb caip piac osap rafeo
 ifhp pfsi phac aspc nihb ssna
 t1 t3 t4 t4e t4a t5 t5007 rc4018
-clégc hbp td1 nr4 nr5 t4oas t4aoas caf fac un onu gov ns
-cesb pcue crcb pcrepa crsb pcmre cwb act pgwp ptpd bowp ptot copr crp fsw ptqf fst ptmsf
+clégc hbp td1 nr4 nr5 t4oas t4aoas onu gov ns
+cesb pcue crcb pcrepa crsb pcmre cwb pgwp ptpd bowp ptot copr crp fsw ptqf fst ptmsf
 rcip prra rcmp grc cfia acia nrcan rncan pwgsc tpsgc osbl rcic wepp ppsc sppc
 rprf viap itap isbn
 """.split())
 # Program and money words ("GST credit", "income tax", "impôt sur le revenu", "EI payment").
 # "loan" / "prêt" and "gain" / "gains" are describing words instead: Loan and Gains are also names.
 # A span that is only those words is dropped, and they stay redacted beside another name ("Loan Nguyen").
-PROGRAM_WORDS = set("""crédit crédits benefit benefits prestation prestations payment payments
-paiement paiements allowance allocation pension account compte number numéro application demande
-form formulaire claim réclamation
-income incomes saving savings earning earnings salary salaries wage wages
-revenue revenues compensation bonus bonuses overtime
-refund refunds contribution contributions
-dividend dividends interest withholding
-instalment installment instalments installments
-taxable insurable pensionable
-mortgage mortgages debt debts asset assets
-deposit deposits withdrawal withdrawals balance balances
-fund funds premium premiums stipend stipends honorarium honoraria
-gratuity gratuities paycheque paycheck paycheques paychecks
-payslip payslips rebate rebates cheque cheques check checks
-financial financially finances finance payroll paie
-revenu revenus salaire salaires épargne épargnes
-rémunération rémunérations honoraire honoraires
-déduction déductions retenue retenues remboursement remboursements
-cotisation cotisations intérêt intérêts dividende dividendes
-hypothèque hypothèques dette dettes actif actifs
-placement placements dépôt dépôts retrait retraits solde soldes
-versement versements acompte acomptes supplément suppléments
-imposable assurable fonds traitement traitements
-loyer loyers rent rents rental rentals renter renters
-creditor creditors créancier créanciers créancière
-pension pensions
-trillium
-remittance remittances remise remises
-voucher vouchers
-tax taxes impôt impôts
-form forms formulaire formulaires
+PROGRAM_WORDS = set("""
+honoraria
+paycheque paycheques
+créancière
 """.split())
 FORM_NUMBER = re.compile(r"^(imm|rc|t|nr|isp|ins|sc|ccb|cit|emp)\s?-?\d{1,5}[a-z]{0,4}$", re.I)
 ID_LIKE = re.compile(r"^[a-z]{0,8}\d{2,}[a-z0-9]{0,8}$", re.I)

@@ -1,6 +1,8 @@
 """Pronoun filter for GLiNER (or any NER) person-name predictions.
 
-Drops a predicted span when the whole span is just a pronoun (I, i, je, J', you...).
+Drops a predicted span when the whole span is a pronoun that is not already an
+ordinary English or French word (usted, im, le mien). Those dictionary pronouns
+stay in the dictionary files and are not listed here.
 Spans that contain a pronoun inside a longer name ("J. Smith", "Elle Tremblay")
 are kept, because only exact whole-span matches are removed.
 
@@ -12,29 +14,18 @@ Use it right after the model returns its entities, before redaction:
 import re
 
 PRONOUNS = {
-    # English
-    "i", "me", "my", "mine", "myself", "you", "your", "yours", "yourself", "he", "him", "his",
-    "himself", "she", "her", "hers", "herself", "we", "us", "our", "ours", "ourselves",
-    "they", "them", "their", "theirs", "themselves", "yourselves", "one",
-    # French (j, m, t, s, l cover elided forms like j'ai, m'a, t'as)
-    "je", "j", "moi", "me", "m", "tu", "toi", "te", "t", "il", "elle", "lui",
-    "nous", "vous", "ils", "elles", "eux", "on", "se", "s", "l",
-    "mon", "mes", "ton", "tes", "nos", "vos", "leur", "leurs",
-    "mien", "mienne", "miens", "miennes", "tien", "tienne", "tiens", "sien", "sienne", "siens",
-    "nôtre", "nôtres", "vôtre", "vôtres",
+    # French possessives that are not dictionary lines
     "le mien", "la mienne", "le tien", "la tienne", "le sien", "la sienne",
-    "moi-même", "toi-même", "lui-même", "elle-même", "ça", "cela", "ceci",
-    "nous-mêmes", "vous-même", "vous-mêmes", "eux-mêmes", "elles-mêmes",
-    # Typing shortcuts seen in feedback
-    "it", "im",
+    # Typing shortcut seen in feedback
+    "im",
     # Other languages common in Canada (I / me / we / you / he / she)
-    "yo", "usted", "él", "nosotros", "nosotras", "ustedes",                 # Spanish
-    "eu", "você",                                                              # Portuguese
-    "ich", "wir", "uns", "dich",                                              # German
+    "usted", "él", "nosotros", "nosotras", "ustedes",                 # Spanish
+    "você",                                                              # Portuguese
+    "ich", "wir", "dich",                                              # German
     "noi",                                                                     # Italian
-    "kami", "tayo", "ikaw", "siya", "sila",                                    # Tagalog
+    "tayo", "ikaw", "siya", "sila",                                    # Tagalog
     "saya", "aku",                                                             # Indonesian / Malay
-    "chúng tôi", "bạn", "chị",                                                # Vietnamese
+    "chúng tôi",                                                              # Vietnamese
     "أنا", "نحن", "أنت", "هو", "هي",                              # Arabic
     "من", "ما", "تو", "او",                                                    # Persian
     "میں", "ہم", "آپ",                                                         # Urdu
@@ -47,6 +38,7 @@ PRONOUNS = {
     "ᐅᕙᖓ", "ᐅᕙᒍᑦ", "ᐃᓕᑦ", "ᐃᓕᔅᓯ",                                                # Inuktitut
     "я", "мы", "ты", "вы", "он", "она", "мене", "ми",                           # Russian / Ukrainian
 }
+
 # Left OUT on purpose because they are also given names, surnames or name parts:
 # ella, el, io, mi, er, sie, ma, du (surname), mir, mich, lei (given name), anh, em,
 # ka, ako, kita, and French "ma"/"ta" (also the surnames Ma and Ta). Better to over-redact these than to leave a name visible.

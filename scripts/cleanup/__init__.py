@@ -33,8 +33,7 @@ from .pronoun_filter import is_pronoun
 def apply_gliner_cleanup(text: str, entities: list[dict]) -> list[dict]:
     """Drop pronoun/role/noise spans, widen remaining names, then drop ordinary-word phrases.
 
-    Job words are left visible even when the same word is also a surname
-    ("Cook", "Farmer", "Crane").
+    A one-word span that is a dictionary job word ("Cook", "Farmer", "Crane") stays visible.
     """
     return drop_ordinary_phrases(extend_names(text, drop_noise(entities)))
 
