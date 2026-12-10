@@ -25,7 +25,6 @@ PRONOUNS = {
     "noi",                                                                     # Italian
     "tayo", "ikaw", "siya", "sila",                                    # Tagalog
     "saya", "aku",                                                             # Indonesian / Malay
-    "chúng tôi",                                                              # Vietnamese
     "أنا", "نحن", "أنت", "هو", "هي",                              # Arabic
     "من", "ما", "تو", "او",                                                    # Persian
     "میں", "ہم", "آپ",                                                         # Urdu
