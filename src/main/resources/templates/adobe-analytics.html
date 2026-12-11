@@ -8,9 +8,8 @@
         <meta name="dcterms.title" th:content="#{title}" />
         <meta name="dcterms.language" th:content="${session.lang == 'en' ? 'eng' : 'fra'}" />
         <meta name="dcterms.creator" th:content="#{adobe.analytics.creator}" />
-        <!-- 1 = already signed in. 2 = the sign-in page, which is open before login. -->
-        <meta sec:authorize="isAuthenticated()" name="dcterms.accessRights" content="1" />
-        <meta sec:authorize="isAnonymous()" name="dcterms.accessRights" content="2" />
+        <!-- Intranet-only app: manual value 3 on every page (not 1/2 public vs authenticated). -->
+        <meta name="dcterms.accessRights" content="3" />
         <meta name="gcaaterms.sitename" th:content="#{adobe.analytics.siteName}" />
       </th:block>
     </th:block>

@@ -83,7 +83,7 @@ class AdobeAnalyticsTemplateTest {
   }
 
   @Test
-  void anonymousEnglishLoginUsesTheStagingContainerAndPublicMetadata() throws Exception {
+  void anonymousEnglishLoginUsesTheStagingContainerAndIntranetMetadata() throws Exception {
     String html = render("login_en", STAGING_SRC, anonymous(), "en", Locale.ENGLISH);
 
     assertThat(html).contains("src=\"" + STAGING_SRC + "\"");
@@ -93,9 +93,10 @@ class AdobeAnalyticsTemplateTest {
     assertThat(html).contains("name=\"dcterms.creator\" content=\"Digital Transformation Canada\"");
     assertThat(html)
         .contains(
-            "name=\"gcaaterms.sitename\" content=\"DTC-TNC_FeedbackViewer-Visualiseurderetroaction\"");
-    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"2\"");
+            "name=\"gcaaterms.sitename\" content=\"DTC-TNC_FeedbackViewer-VisualiseurdeRetroaction\"");
+    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"3\"");
     assertThat(html).doesNotContain("name=\"dcterms.accessRights\" content=\"1\"");
+    assertThat(html).doesNotContain("name=\"dcterms.accessRights\" content=\"2\"");
     assertThat(html).contains("name=\"dcterms.title\" content=\"Feedback Viewer\"");
     assertThat(html).contains("meta[name=\"dcterms.title\"]");
     assertThat(html).contains("if (window._satellite)");
@@ -107,13 +108,14 @@ class AdobeAnalyticsTemplateTest {
   }
 
   @Test
-  void authenticatedPageIsMarkedSecure() throws Exception {
+  void authenticatedPageStillUsesIntranetAccessRights() throws Exception {
     Authentication user =
         new UsernamePasswordAuthenticationToken(
             "analyst", "pw", AuthorityUtils.createAuthorityList("USER"));
     String html = render("login_en", STAGING_SRC, user, "en", Locale.ENGLISH);
 
-    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"1\"");
+    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"3\"");
+    assertThat(html).doesNotContain("name=\"dcterms.accessRights\" content=\"1\"");
     assertThat(html).doesNotContain("name=\"dcterms.accessRights\" content=\"2\"");
   }
 
@@ -126,11 +128,9 @@ class AdobeAnalyticsTemplateTest {
     assertThat(html).contains("name=\"dcterms.title\" content=\"Visualiseur de rétroaction\"");
     assertThat(html).contains("name=\"dcterms.language\" content=\"fra\"");
     assertThat(html).contains("name=\"dcterms.creator\" content=\"Transformation numérique Canada\"");
-    assertThat(html)
-        .contains(
-            "name=\"gcaaterms.sitename\" content=\"DTC-TNC_FeedbackViewer-Visualiseurderetroaction\"");
+    assertThat(html).contains("name=\"gcaaterms.sitename\" content=\"VisualiseurdeRetroaction\"");
     assertThat(html).contains("Veuillez vous connecter");
-    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"2\"");
+    assertThat(html).contains("name=\"dcterms.accessRights\" content=\"3\"");
   }
 
   @Test
@@ -155,13 +155,16 @@ class AdobeAnalyticsTemplateTest {
   }
 
   @Test
-  void propertyFilesKeepStagingAndProductionApart() throws Exception {
+  void onlyTheProdProfileLoadsAdobeAnalytics() throws Exception {
     String defaults = read("application.properties");
+    String local = read("application-local.properties");
     String prod = read("application-prod.properties");
 
-    assertThat(defaults).contains("launch-913b1beddf7a-staging.min.js");
-    assertThat(defaults).doesNotContain("launch-f7c3e6060667.min.js");
-    assertThat(prod).contains("launch-f7c3e6060667.min.js");
+    assertThat(defaults).contains("adobe.analytics.launch-src=");
+    assertThat(defaults).doesNotContain("assets.adobedtm.com");
+    assertThat(local).contains("adobe.analytics.launch-src=");
+    assertThat(local).doesNotContain("assets.adobedtm.com");
+    assertThat(prod).contains(PROD_SRC);
     assertThat(prod).doesNotContain("launch-913b1beddf7a-staging.min.js");
   }
 
